@@ -916,6 +916,13 @@ exports.postEditProduct = async (req, res) => {
             return res.redirect('/sme/dashboard');
         }
 
+        const { name, description, price, stock, category, tags, status, deleteImages } = req.body;
+        
+        let tagsArray = [];
+        if (tags) {
+            tagsArray = tags.split(',').map(tag => tag.trim()).filter(tag => tag !== '');
+        }
+
         const newImages = req.files ? req.files.map(file => (file.path && file.path.startsWith('http')) ? file.path : '/uploads/' + file.filename) : [];
         
         const updateData = {
