@@ -123,7 +123,7 @@
                             <img src="<%= (product.images && product.images.length > 0) ? product.images[0] : 'https://source.unsplash.com/400x300/?product,' + product.category %>" class="card-img-top" alt="<%= product.name %>">
                             <div class="card-body">
                                 <h5 class="card-title"><%= product.name %></h5>
-                                <p class="card-text fw-bold text-primary">$<%= product.price.toFixed(2) %></p>
+                                <p class="card-text fw-bold text-primary">&#8358;<%= product.price.toFixed(2) %></p>
                                 <% if(product.business) { %>
                                     <p class="card-text small text-muted">Sold by: <%= product.business.name %></p>
                                 <% } %>
@@ -178,7 +178,7 @@
                             </div>
                             <div class="card-body">
                                 <h5 class="card-title"><%= service.name %></h5>
-                                <p class="card-text fw-bold text-success">$<%= service.price.toFixed(2) %> <small class="text-muted fw-normal">/ <%= service.duration %> mins</small></p>
+                                <p class="card-text fw-bold text-success">&#8358;<%= service.price.toFixed(2) %> <small class="text-muted fw-normal">/ <%= service.duration %> mins</small></p>
                                 <p class="card-text"><%= service.description.substring(0, 80) %>...</p>
                                 
                                 <% if(service.tags && service.tags.length > 0) { %>

@@ -39,7 +39,7 @@
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td class="align-middle">$<%= item.price.toFixed(2) %></td>
+                                            <td class="align-middle">&#8358;<%= item.price.toFixed(2) %></td>
                                             <td class="align-middle">
                                                 <form action="/cart/update" method="POST" class="d-flex align-items-center" style="max-width: 150px;">
                                                     <input type="hidden" name="cartItemId" value="<%= item._id %>">
@@ -47,7 +47,7 @@
                                                     <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="fas fa-sync-alt"></i></button>
                                                 </form>
                                             </td>
-                                            <td class="align-middle fw-bold">$<%= (item.price * item.quantity).toFixed(2) %></td>
+                                            <td class="align-middle fw-bold">&#8358;<%= (item.price * item.quantity).toFixed(2) %></td>
                                             <td class="align-middle text-end">
                                                 <form action="/cart/remove" method="POST">
                                                     <input type="hidden" name="cartItemId" value="<%= item._id %>">
@@ -74,12 +74,12 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <span>Subtotal</span>
-                            <span class="fw-bold">$<%= cart.totalPrice.toFixed(2) %></span>
+                            <span class="fw-bold">&#8358;<%= cart.totalPrice.toFixed(2) %></span>
                         </div>
                         <hr>
                         <div class="d-flex justify-content-between mb-4">
                             <span class="h5">Total</span>
-                            <span class="h5 fw-bold">$<%= cart.totalPrice.toFixed(2) %></span>
+                            <span class="h5 fw-bold">&#8358;<%= cart.totalPrice.toFixed(2) %></span>
                         </div>
                         <a href="/checkout" class="btn btn-success w-100 btn-lg">Proceed to Checkout</a>
                     </div>

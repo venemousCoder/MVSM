@@ -41,7 +41,7 @@
                 <span class="text-muted text-decoration-underline"><%= reviews.length %> reviews</span>
             </div>
 
-            <h2 class="text-primary fw-bold mb-3">$<%= product.price.toFixed(2) %></h2>
+            <h2 class="text-primary fw-bold mb-3">&#8358;<%= product.price.toFixed(2) %></h2>
             
             <div class="mb-4">
                 <% if(product.stock > 0) { %>
@@ -171,7 +171,7 @@
                                 <img src="<%= (relProduct.images && relProduct.images.length > 0) ? relProduct.images[0] : 'https://source.unsplash.com/400x300/?product,' + relProduct.category %>" class="card-img-top" alt="<%= relProduct.name %>" style="height: 150px; object-fit: cover;">
                                 <div class="card-body">
                                     <h6 class="card-title text-truncate"><a href="/products/<%= relProduct._id %>" class="text-decoration-none text-dark"><%= relProduct.name %></a></h6>
-                                    <p class="text-primary fw-bold mb-0">$<%= relProduct.price.toFixed(2) %></p>
+                                    <p class="text-primary fw-bold mb-0">&#8358;<%= relProduct.price.toFixed(2) %></p>
                                 </div>
                             </div>
                         </div>

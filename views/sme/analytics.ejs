@@ -15,7 +15,7 @@
         <div class="card text-white bg-primary mb-3">
             <div class="card-header">Current Month Revenue</div>
             <div class="card-body">
-                <h3 class="card-title" id="currentMonthRev">$0.00</h3>
+                <h3 class="card-title" id="currentMonthRev">&#8358;0.00</h3>
                 <p class="card-text" id="growthText">Loading...</p>
             </div>
         </div>
@@ -105,7 +105,7 @@
 
     function updateMetrics(data) {
         // Current Month Revenue
-        document.getElementById('currentMonthRev').innerText = `$${data.comparative.currentMonth.toFixed(2)}`;
+        document.getElementById('currentMonthRev').innerText = `₦${data.comparative.currentMonth.toFixed(2)}`;
         
         // Growth Calculation
         const current = data.comparative.currentMonth;
@@ -137,7 +137,7 @@
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Revenue ($)',
+                    label: 'Revenue (₦)',
                     data: values,
                     borderColor: 'rgb(75, 192, 192)',
                     tension: 0.1,

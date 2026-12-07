@@ -34,7 +34,7 @@
                 <span class="text-muted text-decoration-underline"><%= reviews.length %> reviews</span>
             </div>
 
-            <h2 class="text-success fw-bold mb-3">$<%= service.price.toFixed(2) %> <small class="text-muted fs-5 fw-normal">/ <%= service.duration %> mins</small></h2>
+            <h2 class="text-success fw-bold mb-3">&#8358;<%= service.price.toFixed(2) %> <small class="text-muted fs-5 fw-normal">/ <%= service.duration %> mins</small></h2>
             
             <div class="mb-4">
                 <span class="badge bg-info text-dark">Service</span>
@@ -208,7 +208,7 @@
                             <div class="card h-100 shadow-sm border-0 service-card">
                                 <div class="card-body">
                                     <h6 class="card-title text-truncate"><a href="/services/<%= relService._id %>" class="text-decoration-none text-dark"><%= relService.name %></a></h6>
-                                    <p class="text-success fw-bold mb-0">$<%= relService.price.toFixed(2) %></p>
+                                    <p class="text-success fw-bold mb-0">&#8358;<%= relService.price.toFixed(2) %></p>
                                     <small class="text-muted"><%= relService.duration %> mins</small>
                                 </div>
                             </div>
