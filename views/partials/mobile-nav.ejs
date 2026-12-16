@@ -1,0 +1,38 @@
+<nav class="mobile-bottom-nav d-lg-none" aria-label="Mobile navigation">
+  <a href="/" class="nav-tab">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+  <a href="/search" class="nav-tab">
+    <i class="fas fa-search"></i>
+    <span>Explore</span>
+  </a>
+  <% if (typeof user !== 'undefined' && user) { %>
+    <a href="/cart" class="nav-tab">
+      <i class="fas fa-shopping-cart"></i>
+      <span>Cart</span>
+    </a>
+    <a href="/orders" class="nav-tab">
+      <i class="fas fa-receipt"></i>
+      <span>Orders</span>
+      <% if (typeof activeOrdersCount !== 'undefined' && activeOrdersCount > 0) { %>
+        <span class="position-absolute top-0 end-0 translate-middle-y badge rounded-pill bg-primary" style="font-size: 0.55rem; right: 6px !important; top: 8px !important;">
+          <%= activeOrdersCount %>
+        </span>
+      <% } %>
+    </a>
+    <a href="/users/profile" class="nav-tab">
+      <i class="fas fa-user"></i>
+      <span>Account</span>
+    </a>
+  <% } else { %>
+    <a href="/users/login" class="nav-tab">
+      <i class="fas fa-sign-in-alt"></i>
+      <span>Login</span>
+    </a>
+    <a href="/users/signup" class="nav-tab">
+      <i class="fas fa-user-plus"></i>
+      <span>Sign Up</span>
+    </a>
+  <% } %>
+</nav>

@@ -1,9 +1,25 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
   <div class="container">
     <a class="navbar-brand fw-bold" href="/"><i class="fas fa-store me-2"></i>MVSM</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+
+    <div class="d-flex align-items-center gap-2 ms-auto d-lg-none">
+      <% if (user) { %>
+        <a class="nav-link text-white position-relative p-2" href="/notifications" aria-label="Notifications">
+          <i class="fas fa-bell"></i>
+          <% if (typeof unreadNotificationsCount !== 'undefined' && unreadNotificationsCount > 0) { %>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.5rem;">
+              <%= unreadNotificationsCount %>
+            </span>
+          <% } %>
+        </a>
+        <a class="nav-link text-white p-2" href="/cart" aria-label="Cart">
+          <i class="fas fa-shopping-cart"></i>
+        </a>
+      <% } %>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
     
     <div class="collapse navbar-collapse" id="navbarMain">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
@@ -18,9 +34,9 @@
         </li>
       </ul>
       
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2 gap-lg-0">
         <% if (user) { %>
-          <li class="nav-item me-2 position-relative">
+          <li class="nav-item me-2 position-relative d-none d-lg-block">
             <a class="nav-link" href="/notifications">
               <i class="fas fa-bell"></i>
               <% if (typeof unreadNotificationsCount !== 'undefined' && unreadNotificationsCount > 0) { %>
@@ -31,7 +47,7 @@
               <% } %>
             </a>
           </li>
-          <li class="nav-item me-2">
+          <li class="nav-item me-2 d-none d-lg-block">
             <a class="nav-link" href="/cart">
               <i class="fas fa-shopping-cart"></i> Cart
             </a>
@@ -65,11 +81,11 @@
           <li class="nav-item">
             <a class="nav-link" href="/users/login">Login</a>
           </li>
-          <li class="nav-item ms-2">
-            <a class="btn btn-outline-light btn-sm" href="/users/signup">Sign Up</a>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-outline-light btn-sm w-100 w-lg-auto" href="/users/signup">Sign Up</a>
           </li>
-          <li class="nav-item ms-2">
-            <a class="btn btn-warning btn-sm text-dark fw-bold" href="/users/business/register">For Business</a>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-warning btn-sm text-dark fw-bold w-100 w-lg-auto" href="/users/business/register">For Business</a>
           </li>
         <% } %>
       </ul>
