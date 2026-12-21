@@ -45,7 +45,7 @@
 
                             <!-- Price Range -->
                             <div class="mb-4">
-                                <label class="form-label fw-bold small text-uppercase">Price Range ($)</label>
+                                <label class="form-label fw-bold small text-uppercase">Price Range (<%= currency %>)</label>
                                 <div class="d-flex gap-2">
                                     <input type="number" class="form-control form-control-sm" name="minPrice" placeholder="Min" value="<%= filters.minPrice %>">
                                     <span class="align-self-center">-</span>
@@ -116,7 +116,7 @@
                                     <div class="card-body">
                                         <h6 class="card-title text-truncate mb-1" title="<%= product.name %>"><%= product.name %></h6>
                                         <div class="mb-2">
-                                            <span class="fw-bold text-primary">$<%= product.price.toFixed(2) %></span>
+                                            <span class="fw-bold text-primary"><%= currency %><%= product.price.toFixed(2) %></span>
                                         </div>
                                         <div class="small text-warning mb-2">
                                             <% 
