@@ -5,126 +5,195 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MVSM - SME Portal | <%= typeof title != 'undefined' ? title : 'Dashboard' %></title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- FontAwesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Custom Styles override -->
+  <!-- Design Tokens & Global Styles -->
+  <link rel="stylesheet" href="/css/variables.css">
   <link rel="stylesheet" href="/css/style.css">
-  <style>
-    /* Specific overrides for SME layout to work with Bootstrap */
-    body {
-      display: block; /* Override flex from style.css if needed, but flex row is better for sidebar */
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    .sme-wrapper {
-      display: flex;
-      width: 100%;
-      min-height: 100vh;
-    }
-    .sme-sidebar {
-      width: 280px;
-      min-height: 100vh;
-      border-right: 1px solid #dee2e6;
-      transition: all 0.3s;
-      overflow-y: auto;
-    }
-    .sme-content {
-      flex: 1;
-      padding: 20px;
-      width: 100%; /* Ensure content takes full width */
-      background-color: var(--light-bg, #f8f9fa); /* Use variable or fallback */
-    }
-    a {
-        text-decoration: none;
-    }
-
-    /* Mobile Toggle Button */
-    .sme-toggle-btn {
-      display: none;
-      margin-bottom: 20px;
-      font-size: 1.5rem;
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: var(--primary-color, #2c3e50);
-    }
-
-    /* Overlay for mobile sidebar */
-    .sme-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 1040;
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 768px) {
-      .sme-sidebar {
-        position: fixed;
-        top: 0;
-        left: -280px;
-        height: 100vh;
-        z-index: 1050;
-        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
-      }
-      .sme-sidebar.active {
-        left: 0;
-      }
-      .sme-toggle-btn {
-        display: block;
-      }
-      .sme-overlay.active {
-        display: block;
-      }
-    }
-  </style>
 </head>
-<body>
-  
+<body class="sme-portal">
+  <!-- Mobile Sticky Top Bar (< lg) -->
+  <header class="sme-mobile-bar d-lg-none" id="smeMobileBar">
+    <a href="/sme/dashboard" class="mvsm-brand text-decoration-none d-inline-flex align-items-center gap-2" aria-label="SME Dashboard">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="flex-shrink-0">
+        <rect width="32" height="32" rx="8" fill="#0F766E"/>
+        <path d="M8 13.5L9.5 8.5H22.5L24 13.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7.5 13.5H24.5C24.5 15.1569 23.1569 16.5 21.5 16.5C19.8431 16.5 18.5 15.1569 18.5 13.5C18.5 15.1569 17.1569 16.5 15.5 16.5C13.8431 16.5 12.5 15.1569 12.5 13.5C12.5 15.1569 11.1569 16.5 9.5 16.5C7.84315 16.5 7.5 15.1569 7.5 13.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M9.5 16.5V23.5H22.5V16.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13.5 23.5V19.5H18.5V23.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="mvsm-wordmark">MVSM</span>
+      <span class="sme-portal-badge">SME</span>
+    </a>
+
+    <button
+      type="button"
+      class="mvsm-toggler"
+      id="smeToggleBtn"
+      aria-controls="smeSidebar"
+      aria-expanded="false"
+      aria-label="Open SME navigation menu"
+    >
+      <span class="mvsm-toggler-icon" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </header>
+
   <div class="sme-wrapper">
-    <!-- Overlay -->
-    <div class="sme-overlay" id="smeOverlay"></div>
+    <!-- Backdrop for mobile slide-out sidebar -->
+    <div class="sme-overlay d-lg-none" id="smeOverlay" aria-hidden="true"></div>
 
     <!-- Sidebar -->
     <%- include('../partials/sme-sidebar') %>
 
     <!-- Main Content -->
-    <div class="sme-content">
-        <button class="sme-toggle-btn" id="smeToggleBtn">
-          <i class="fas fa-bars"></i>
-        </button>
+    <main class="sme-content">
+      <div class="sme-content-inner">
+        <!-- Universal Back Button Bar (every SME page) -->
+        <div class="sme-back-bar">
+          <a href="/sme/dashboard" class="sme-back-btn" id="smeBackBtn">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <span id="smeBackLabel">Back</span>
+          </a>
+        </div>
+
         <%- include('../partials/flash') %>
         <%- body %>
-    </div>
+      </div>
+    </main>
   </div>
 
   <!-- Bootstrap Bundle with Popper -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    (function () {
+      // 1. Mobile slide-out sidebar drawer
       const sidebar = document.getElementById('smeSidebar');
       const overlay = document.getElementById('smeOverlay');
       const toggleBtn = document.getElementById('smeToggleBtn');
+      const closeBtn = document.getElementById('smeSidebarClose');
 
-      function toggleSidebar() {
-        sidebar.classList.toggle('active');
-        overlay.classList.toggle('active');
+      function isOpen() {
+        return sidebar && sidebar.classList.contains('active');
+      }
+
+      function openSidebar() {
+        if (!sidebar || !overlay || !toggleBtn) return;
+        sidebar.classList.add('active');
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeSidebar(restoreFocus) {
+        if (!isOpen()) return;
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+        if (restoreFocus && toggleBtn) toggleBtn.focus();
       }
 
       if (toggleBtn) {
-        toggleBtn.addEventListener('click', toggleSidebar);
+        toggleBtn.addEventListener('click', function () {
+          if (isOpen()) closeSidebar(false);
+          else openSidebar();
+        });
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+          closeSidebar(true);
+        });
       }
 
       if (overlay) {
-        overlay.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', function () {
+          closeSidebar(true);
+        });
       }
-    });
+
+      if (sidebar) {
+        sidebar.addEventListener('click', function (event) {
+          const link = event.target.closest('a');
+          if (!link || link.classList.contains('dropdown-toggle')) return;
+          if (window.innerWidth < 992) closeSidebar(false);
+        });
+      }
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && isOpen()) {
+          closeSidebar(true);
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 992 && isOpen()) {
+          closeSidebar(false);
+        }
+      });
+
+      // 2. Universal smart Back button fallback on every SME page
+      const backBtn = document.getElementById('smeBackBtn');
+      const backLabel = document.getElementById('smeBackLabel');
+      if (backBtn && backLabel) {
+        const path = window.location.pathname.replace(/\/+$/, '') || '/sme/dashboard';
+
+        function getParentRoute(pathname) {
+          if (pathname === '/sme/dashboard' || pathname === '/sme') {
+            return { url: '/', label: 'Back' };
+          }
+          // Sub-actions inside a business section
+          let match = pathname.match(/^(\/sme\/business\/[^/]+\/(?:products|services|operators|orders|chats))\/.+/);
+          if (match) {
+            return { url: match[1], label: 'Back' };
+          }
+          // Business section pages -> business detail hub
+          match = pathname.match(/^(\/sme\/business\/[^/]+)\/(?:products|services|operators|orders|reviews|chats|analytics|settings|edit)/);
+          if (match) {
+            return { url: match[1], label: 'Back' };
+          }
+          // Business detail hub -> businesses list
+          if (/^\/sme\/business\/[^/]+$/.test(pathname) && pathname !== '/sme/business/create') {
+            return { url: '/sme/businesses', label: 'Back' };
+          }
+          // Everything else under /sme -> SME Dashboard
+          return { url: '/sme/dashboard', label: 'Back' };
+        }
+
+        const parent = getParentRoute(path);
+        backBtn.setAttribute('href', parent.url);
+        backLabel.textContent = parent.label;
+
+        backBtn.addEventListener('click', function (event) {
+          // On /sme/dashboard always go straight to Marketplace
+          if (path === '/sme/dashboard' || path === '/sme') return;
+          try {
+            if (window.history.length > 1 && document.referrer) {
+              const refUrl = new URL(document.referrer);
+              if (refUrl.origin === window.location.origin && refUrl.pathname !== window.location.pathname) {
+                event.preventDefault();
+                window.history.back();
+              }
+            }
+          } catch (e) {
+            // Fall through to parent.url href
+          }
+        });
+      }
+    })();
   </script>
 </body>
 </html>

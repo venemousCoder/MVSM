@@ -40,172 +40,377 @@ exports.getHomePage = async (req, res) => {
     }
 };
 
+const ALLOWED_TYPES = new Set(['all', 'product', 'service']);
+const ALLOWED_SORTS = new Set(['relevance', 'price_asc', 'price_desc', 'rating_desc', 'newest']);
+const PAGE_LIMIT = 12;
+
+function toSafeString(value, maxLen = 100) {
+    if (typeof value !== 'string') return '';
+    return value.trim().slice(0, maxLen);
+}
+
+function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function parseNonNegativeNumber(value) {
+    if (typeof value !== 'string' && typeof value !== 'number') return null;
+    if (typeof value === 'string' && value.trim() === '') return null;
+    const num = Number(value);
+    if (!Number.isFinite(num) || num < 0) return null;
+    return num;
+}
+
+function parsePositiveInt(value, fallback = 1) {
+    if (typeof value !== 'string' && typeof value !== 'number') return fallback;
+    const num = parseInt(String(value), 10);
+    if (!Number.isFinite(num) || num < 1) return fallback;
+    return num;
+}
+
+function aggregateRatings(reviews, keyField) {
+    const map = new Map();
+    for (const r of reviews) {
+        const key = r[keyField] ? r[keyField].toString() : null;
+        if (!key) continue;
+        const entry = map.get(key) || { sum: 0, count: 0 };
+        entry.sum += r.rating;
+        entry.count += 1;
+        map.set(key, entry);
+    }
+    return map;
+}
+
 exports.search = async (req, res) => {
     try {
-        const { q, category, type, minPrice, maxPrice, minRating, location, availability } = req.query;
-        let products = [];
-        let serviceBusinesses = [];
+        const q = toSafeString(req.query.q, 100);
+        const category = toSafeString(req.query.category, 60);
+        const rawType = toSafeString(req.query.type, 20).toLowerCase();
+        const type = ALLOWED_TYPES.has(rawType) ? rawType : 'all';
+        const rawSort = toSafeString(req.query.sort, 20).toLowerCase();
+        const sort = ALLOWED_SORTS.has(rawSort) ? rawSort : 'relevance';
+        const location = toSafeString(req.query.location, 100);
+        const availability = toSafeString(req.query.availability, 10) === '1' || req.query.availability === 'true';
+        const requestedPage = parsePositiveInt(req.query.page, 1);
 
-        const searchRegex = new RegExp(q, 'i');
-        const locationRegex = location ? new RegExp(location, 'i') : null;
-        const ratingFilter = minRating ? parseFloat(minRating) : 0;
-        
-        const showProducts = !type || type === 'all' || type === 'product' || category === 'Retail';
-        const showServices = !type || type === 'all' || type === 'service' || category === 'Services';
+        let minPriceNum = parseNonNegativeNumber(req.query.minPrice);
+        let maxPriceNum = parseNonNegativeNumber(req.query.maxPrice);
+        let priceRangeSwapped = false;
+        if (minPriceNum !== null && maxPriceNum !== null && minPriceNum > maxPriceNum) {
+            const tmp = minPriceNum;
+            minPriceNum = maxPriceNum;
+            maxPriceNum = tmp;
+            priceRangeSwapped = true;
+        }
+
+        const rawMinRating = parseNonNegativeNumber(req.query.minRating);
+        const minRatingNum = rawMinRating !== null && rawMinRating <= 5 ? rawMinRating : 0;
+
+        const searchRegex = q ? new RegExp(escapeRegex(q), 'i') : null;
+        const locationRegex = location ? new RegExp(escapeRegex(location), 'i') : null;
+        const categoryRegex = category ? new RegExp(`^${escapeRegex(category)}$`, 'i') : null;
+
+        // Honor explicit type strictly; do not let category override 'product' or 'service'
+        const showProducts = type === 'product' || type === 'all';
+        const showServices = type === 'service' || type === 'all';
+
+        let allProducts = [];
+        let allServiceBusinesses = [];
 
         // --- 1. SEARCH PRODUCTS ---
         if (showProducts) {
-             // Find Retail Businesses matching the query
-             const matchingRetailBusinesses = await Business.find({
-                type: 'retail',
-                status: 'active',
-                $or: [
-                    { name: searchRegex },
-                    { description: searchRegex }
-                ]
-             }).select('_id');
-             const retailBusinessIds = matchingRetailBusinesses.map(b => b._id);
+            const productQuery = { status: 'active' };
 
-             let productQuery = {
-                 status: 'active',
-                 $or: [
-                     { name: searchRegex },
-                     { description: searchRegex },
-                     { tags: searchRegex },
-                     { category: searchRegex },
-                     { business: { $in: retailBusinessIds } }
-                 ]
-             };
-             
-             if (category && category !== 'Retail' && category !== 'Services') {
-                 productQuery.category = category; 
-             }
-             
-             // Price Filter
-             if (minPrice || maxPrice) {
-                 productQuery.price = {};
-                 if (minPrice) productQuery.price.$gte = parseFloat(minPrice);
-                 if (maxPrice) productQuery.price.$lte = parseFloat(maxPrice);
-             }
-
-             // Availability Filter (Stock > 0)
-             if (availability) {
-                 productQuery.stock = { $gt: 0 };
-             }
-
-             let foundProducts = await Product.find(productQuery).populate('business');
-             
-             // Filter by Business Status (Active Only)
-             foundProducts = foundProducts.filter(p => p.business && p.business.status === 'active');
-
-             // Location Filter (on Business Address)
-             if (locationRegex) {
-                 foundProducts = foundProducts.filter(p => p.business && locationRegex.test(p.business.address));
-             }
-
-             // Attach ratings & Filter
-             products = await Promise.all(foundProducts.map(async (p) => {
-                 const reviews = await Review.find({ product: p._id, status: 'active' });
-                 const count = reviews.length;
-                 const avg = count > 0 ? (reviews.reduce((sum, r) => sum + r.rating, 0) / count) : 0;
-                 return { ...p.toObject(), rating: avg, reviewCount: count };
-             }));
-             
-             if (ratingFilter > 0) {
-                 products = products.filter(p => p.rating >= ratingFilter);
-             }
-        }
-
-        // --- 2. SEARCH SERVICE BUSINESSES ---
-        if (showServices) {
-            // A. Find Businesses matching text
-            let businessQuery = {
-                type: 'service',
-                status: 'active',
-                $or: [
-                    { name: searchRegex },
-                    { description: searchRegex },
-                    { category: searchRegex }
-                ]
-            };
-
-            // Location Filter
-            if (locationRegex) {
-                businessQuery.address = locationRegex;
-            }
-            
-            const matchingBusinesses = await Business.find(businessQuery);
-            let businessIds = matchingBusinesses.map(b => b._id.toString());
-
-            // B. Find Businesses via Services matching text (if not already found)
-            // (Only if text query is present, otherwise simple business list)
-            if (q) {
-                const matchingServices = await Service.find({
+            if (searchRegex) {
+                const matchingRetailBusinesses = await Business.find({
+                    type: 'retail',
                     status: 'active',
                     $or: [
                         { name: searchRegex },
                         { description: searchRegex },
-                        { tags: searchRegex }
+                        { category: searchRegex }
                     ]
-                });
-                
-                matchingServices.forEach(s => {
-                    if (!businessIds.includes(s.business.toString())) {
-                        businessIds.push(s.business.toString());
-                    }
-                });
+                }).select('_id').lean();
+
+                const retailBusinessIds = matchingRetailBusinesses.map(b => b._id);
+
+                productQuery.$or = [
+                    { name: searchRegex },
+                    { description: searchRegex },
+                    { tags: searchRegex },
+                    { category: searchRegex },
+                    { business: { $in: retailBusinessIds } }
+                ];
             }
 
-            // C. Fetch all unique businesses
-            let finalBusinesses = await Business.find({ _id: { $in: businessIds }, status: 'active', type: 'service' });
+            if (minPriceNum !== null || maxPriceNum !== null) {
+                productQuery.price = {};
+                if (minPriceNum !== null) productQuery.price.$gte = minPriceNum;
+                if (maxPriceNum !== null) productQuery.price.$lte = maxPriceNum;
+            }
 
-            // Location Filter (Double check if added via Service text match)
+            if (availability) {
+                productQuery.stock = { $gt: 0 };
+            }
+
+            let foundProducts = await Product.find(productQuery).populate('business').lean();
+
+            // Active business only
+            foundProducts = foundProducts.filter(p => p.business && p.business.status === 'active');
+
+            // Apply category filter consistently (check product.category or business.category)
+            if (categoryRegex && category.toLowerCase() !== 'services') {
+                if (category.toLowerCase() === 'retail') {
+                    foundProducts = foundProducts.filter(
+                        p => p.business.type === 'retail' || (typeof p.category === 'string' && categoryRegex.test(p.category))
+                    );
+                } else {
+                    foundProducts = foundProducts.filter(
+                        p =>
+                            (typeof p.category === 'string' && categoryRegex.test(p.category)) ||
+                            (typeof p.business.category === 'string' && categoryRegex.test(p.business.category))
+                    );
+                }
+            } else if (category.toLowerCase() === 'services' && type === 'all') {
+                // When type is 'all' and user explicitly picked the broad 'Services' category, omit retail products
+                foundProducts = [];
+            }
+
+            // Location Filter (safe string guard on business address)
             if (locationRegex) {
-                finalBusinesses = finalBusinesses.filter(b => locationRegex.test(b.address));
+                foundProducts = foundProducts.filter(
+                    p => typeof p.business.address === 'string' && p.business.address.trim() && locationRegex.test(p.business.address)
+                );
             }
 
-            // D. Attach details & Filter by Rating
-            let enrichedBusinesses = await Promise.all(finalBusinesses.map(async (b) => {
-                const opCount = await Operator.countDocuments({ business: b._id });
-                
-                // Availability Filter (Operators > 0)
-                if (availability && opCount === 0) return null;
+            // Batch-fetch reviews (no N+1)
+            const productIds = foundProducts.map(p => p._id);
+            const productReviews = productIds.length > 0
+                ? await Review.find({ product: { $in: productIds }, status: 'active' }).select('product rating').lean()
+                : [];
+            const productRatingMap = aggregateRatings(productReviews, 'product');
 
-                const someServices = await Service.find({ business: b._id }).limit(3).select('name');
-                const serviceNames = someServices.map(s => s.name).join(' • ');
-                
-                const reviews = await Review.find({ business: b._id, status: 'active' });
-                const count = reviews.length;
-                const avg = count > 0 ? (reviews.reduce((sum, r) => sum + r.rating, 0) / count) : 0;
-
-                return { 
-                    ...b.toObject(), 
-                    operatorCount: opCount, 
-                    serviceList: serviceNames,
+            allProducts = foundProducts.map(p => {
+                const stats = productRatingMap.get(p._id.toString()) || { sum: 0, count: 0 };
+                const avg = stats.count > 0 ? stats.sum / stats.count : 0;
+                return {
+                    ...p,
                     rating: avg,
-                    reviewCount: count,
-                    waitTime: Math.floor(Math.random() * 30) + 5 
+                    reviewCount: stats.count
                 };
-            }));
+            });
 
-            // Filter nulls (availability) and Rating
-            serviceBusinesses = enrichedBusinesses.filter(b => b !== null && b.rating >= ratingFilter);
+            if (minRatingNum > 0) {
+                allProducts = allProducts.filter(p => p.rating >= minRatingNum);
+            }
+
+            // Sort products
+            const lowerQ = q.toLowerCase();
+            allProducts.sort((a, b) => {
+                if (sort === 'price_asc') return a.price - b.price;
+                if (sort === 'price_desc') return b.price - a.price;
+                if (sort === 'rating_desc') return b.rating - a.rating || b.reviewCount - a.reviewCount;
+                if (sort === 'newest') return new Date(b.createdAt) - new Date(a.createdAt);
+                // relevance: name prefix match > name contains > rating > newest
+                if (lowerQ) {
+                    const aName = (a.name || '').toLowerCase();
+                    const bName = (b.name || '').toLowerCase();
+                    const aScore = aName.startsWith(lowerQ) ? 2 : (aName.includes(lowerQ) ? 1 : 0);
+                    const bScore = bName.startsWith(lowerQ) ? 2 : (bName.includes(lowerQ) ? 1 : 0);
+                    if (bScore !== aScore) return bScore - aScore;
+                }
+                if (b.rating !== a.rating) return b.rating - a.rating;
+                return new Date(b.createdAt) - new Date(a.createdAt);
+            });
         }
 
+        // --- 2. SEARCH SERVICE BUSINESSES ---
+        if (showServices) {
+            const businessQuery = {
+                type: 'service',
+                status: 'active'
+            };
+
+            if (categoryRegex && category.toLowerCase() !== 'services' && category.toLowerCase() !== 'retail') {
+                businessQuery.category = categoryRegex;
+            }
+
+            if (searchRegex) {
+                businessQuery.$or = [
+                    { name: searchRegex },
+                    { description: searchRegex },
+                    { category: searchRegex }
+                ];
+            }
+
+            if (locationRegex) {
+                businessQuery.address = locationRegex;
+            }
+
+            let skipServicesForRetail = category.toLowerCase() === 'retail' && type === 'all';
+
+            if (!skipServicesForRetail) {
+                const matchingBusinesses = await Business.find(businessQuery).select('_id').lean();
+                const businessIdSet = new Set(matchingBusinesses.map(b => b._id.toString()));
+
+                // Also find businesses whose active services match the text query
+                if (searchRegex) {
+                    const matchingServices = await Service.find({
+                        status: 'active',
+                        $or: [
+                            { name: searchRegex },
+                            { description: searchRegex },
+                            { tags: searchRegex }
+                        ]
+                    }).select('business').lean();
+
+                    for (const s of matchingServices) {
+                        if (s.business) {
+                            businessIdSet.add(s.business.toString());
+                        }
+                    }
+                }
+
+                const uniqueBusinessIds = Array.from(businessIdSet);
+                let finalBusinesses = uniqueBusinessIds.length > 0
+                    ? await Business.find({ _id: { $in: uniqueBusinessIds }, status: 'active', type: 'service' }).lean()
+                    : [];
+
+                // Apply category filter consistently to businesses added via service text match
+                if (categoryRegex && category.toLowerCase() !== 'services') {
+                    finalBusinesses = finalBusinesses.filter(
+                        b => typeof b.category === 'string' && categoryRegex.test(b.category)
+                    );
+                }
+
+                // Location filter with safe string guard
+                if (locationRegex) {
+                    finalBusinesses = finalBusinesses.filter(
+                        b => typeof b.address === 'string' && b.address.trim() && locationRegex.test(b.address)
+                    );
+                }
+
+                const bizIds = finalBusinesses.map(b => b._id);
+
+                // Batch-fetch active operators, active services, and active reviews (NO N+1!)
+                const [activeOperators, activeServices, bizReviews] = bizIds.length > 0
+                    ? await Promise.all([
+                        Operator.find({ business: { $in: bizIds }, status: 'active' }).select('business').lean(),
+                        Service.find({ business: { $in: bizIds }, status: 'active' }).select('business name price').lean(),
+                        Review.find({ business: { $in: bizIds }, status: 'active' }).select('business rating').lean()
+                    ])
+                    : [[], [], []];
+
+                const opCountMap = new Map();
+                for (const op of activeOperators) {
+                    if (!op.business) continue;
+                    const id = op.business.toString();
+                    opCountMap.set(id, (opCountMap.get(id) || 0) + 1);
+                }
+
+                const serviceNamesMap = new Map();
+                const serviceMinPriceMap = new Map();
+                for (const svc of activeServices) {
+                    if (!svc.business) continue;
+                    const id = svc.business.toString();
+                    const list = serviceNamesMap.get(id) || [];
+                    if (list.length < 3) list.push(svc.name);
+                    serviceNamesMap.set(id, list);
+
+                    if (Number.isFinite(svc.price)) {
+                        const prev = serviceMinPriceMap.get(id);
+                        if (prev === undefined || svc.price < prev) {
+                            serviceMinPriceMap.set(id, svc.price);
+                        }
+                    }
+                }
+
+                const bizRatingMap = aggregateRatings(bizReviews, 'business');
+
+                allServiceBusinesses = finalBusinesses
+                    .map(b => {
+                        const id = b._id.toString();
+                        const opCount = opCountMap.get(id) || 0;
+                        if (availability && opCount === 0) return null;
+
+                        const names = serviceNamesMap.get(id) || [];
+                        const stats = bizRatingMap.get(id) || { sum: 0, count: 0 };
+                        const avg = stats.count > 0 ? stats.sum / stats.count : 0;
+
+                        return {
+                            ...b,
+                            operatorCount: opCount,
+                            serviceList: names.join(' • '),
+                            minServicePrice: serviceMinPriceMap.get(id) ?? null,
+                            rating: avg,
+                            reviewCount: stats.count
+                        };
+                    })
+                    .filter(b => b !== null && b.rating >= minRatingNum);
+
+                // Sort service businesses
+                const lowerQ = q.toLowerCase();
+                allServiceBusinesses.sort((a, b) => {
+                    if (sort === 'rating_desc') return b.rating - a.rating || b.reviewCount - a.reviewCount;
+                    if (sort === 'newest') return new Date(b.createdAt) - new Date(a.createdAt);
+                    if (sort === 'price_asc') {
+                        return (a.minServicePrice ?? Infinity) - (b.minServicePrice ?? Infinity);
+                    }
+                    if (sort === 'price_desc') {
+                        return (b.minServicePrice ?? -1) - (a.minServicePrice ?? -1);
+                    }
+                    if (lowerQ) {
+                        const aName = (a.name || '').toLowerCase();
+                        const bName = (b.name || '').toLowerCase();
+                        const aScore = aName.startsWith(lowerQ) ? 2 : (aName.includes(lowerQ) ? 1 : 0);
+                        const bScore = bName.startsWith(lowerQ) ? 2 : (bName.includes(lowerQ) ? 1 : 0);
+                        if (bScore !== aScore) return bScore - aScore;
+                    }
+                    if (b.rating !== a.rating) return b.rating - a.rating;
+                    return new Date(b.createdAt) - new Date(a.createdAt);
+                });
+            }
+        }
+
+        // Pagination
+        const totalProducts = allProducts.length;
+        const totalServices = allServiceBusinesses.length;
+        const totalProductsPages = Math.max(1, Math.ceil(totalProducts / PAGE_LIMIT));
+        const totalServicesPages = Math.max(1, Math.ceil(totalServices / PAGE_LIMIT));
+        const totalPages = Math.max(totalProductsPages, totalServicesPages);
+        const page = Math.min(requestedPage, totalPages);
+        const startIdx = (page - 1) * PAGE_LIMIT;
+
+        const products = allProducts.slice(startIdx, startIdx + PAGE_LIMIT);
+        const serviceBusinesses = allServiceBusinesses.slice(startIdx, startIdx + PAGE_LIMIT);
+
         res.render('pages/search', {
-            title: `Search Results`,
+            title: 'Search Results',
             user: req.user,
             query: q,
             products,
             serviceBusinesses,
+            totalProducts,
+            totalServices,
+            sort,
+            priceRangeSwapped,
+            pagination: {
+                page,
+                limit: PAGE_LIMIT,
+                totalProductsPages,
+                totalServicesPages,
+                totalPages,
+                hasPrev: page > 1,
+                hasNext: page < totalPages
+            },
             filters: {
                 category,
-                type: type || 'all',
-                minPrice,
-                maxPrice,
-                minRating,
+                type,
+                minPrice: minPriceNum !== null ? String(minPriceNum) : '',
+                maxPrice: maxPriceNum !== null ? String(maxPriceNum) : '',
+                minRating: minRatingNum > 0 ? String(minRatingNum) : '',
                 location,
-                availability
+                availability: availability ? '1' : ''
             }
         });
 

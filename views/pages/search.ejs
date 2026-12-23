@@ -1,217 +1,536 @@
-<div class="container py-2 py-md-4 px-0 px-md-3">
-    <div class="row mb-3 mb-md-4 align-items-center">
-        <div class="col-md-8">
-            <h1 class="h3 mb-0">Search Results for "<span class="text-primary"><%= query || 'All' %></span>"</h1>
+<%
+  const safeQuery = typeof query === 'string' ? query : '';
+  const safeFilters = filters || { category: '', type: 'all', minPrice: '', maxPrice: '', minRating: '', location: '', availability: '' };
+  const safeSort = typeof sort === 'string' ? sort : 'relevance';
+  const safeTotalProducts = typeof totalProducts === 'number' ? totalProducts : products.length;
+  const safeTotalServices = typeof totalServices === 'number' ? totalServices : serviceBusinesses.length;
+  const totalResults = safeTotalProducts + safeTotalServices;
+  const safePagination = pagination || { page: 1, totalPages: 1, hasPrev: false, hasNext: false };
+
+  function buildSearchUrl(overrides) {
+    const params = {
+      q: safeQuery,
+      category: safeFilters.category,
+      type: safeFilters.type,
+      minPrice: safeFilters.minPrice,
+      maxPrice: safeFilters.maxPrice,
+      minRating: safeFilters.minRating,
+      location: safeFilters.location,
+      availability: safeFilters.availability,
+      sort: safeSort === 'relevance' ? '' : safeSort,
+      page: ''
+    };
+    Object.keys(overrides || {}).forEach((k) => {
+      params[k] = overrides[k];
+    });
+    const parts = [];
+    Object.keys(params).forEach((k) => {
+      const v = params[k];
+      if (v !== '' && v !== null && v !== undefined) {
+        if (k === 'type' && v === 'all') return;
+        parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(v)));
+      }
+    });
+    return '/search' + (parts.length > 0 ? '?' + parts.join('&') : '');
+  }
+
+  const activeChips = [];
+  if (safeFilters.category) {
+    activeChips.push({ label: 'Category: ' + safeFilters.category, removeUrl: buildSearchUrl({ category: '', page: '' }) });
+  }
+  if (safeFilters.type !== 'service' && (safeFilters.minPrice || safeFilters.maxPrice)) {
+    const priceLabel = (safeFilters.minPrice ? formatCurrency(Number(safeFilters.minPrice)) : 'Any') + ' – ' + (safeFilters.maxPrice ? formatCurrency(Number(safeFilters.maxPrice)) : 'Any');
+    activeChips.push({ label: 'Price: ' + priceLabel, removeUrl: buildSearchUrl({ minPrice: '', maxPrice: '', page: '' }) });
+  }
+  if (safeFilters.location) {
+    activeChips.push({ label: 'Location: ' + safeFilters.location, removeUrl: buildSearchUrl({ location: '', page: '' }) });
+  }
+  if (safeFilters.minRating) {
+    activeChips.push({ label: safeFilters.minRating + '+ Stars', removeUrl: buildSearchUrl({ minRating: '', page: '' }) });
+  }
+  if (safeFilters.availability) {
+    activeChips.push({ label: 'Available Now', removeUrl: buildSearchUrl({ availability: '', page: '' }) });
+  }
+%>
+
+<div class="mvsm-search-page">
+  <!-- Cohesive Search Header -->
+  <section class="mvsm-search-header" aria-label="Search controls">
+    <div class="d-flex flex-column gap-3">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+          <h1 class="mvsm-search-title mb-1">
+            <% if (safeQuery) { %>
+              Results for &ldquo;<span class="text-primary"><%= safeQuery %></span>&rdquo;
+            <% } else if (safeFilters.category) { %>
+              <%= safeFilters.category %>
+            <% } else { %>
+              Browse Marketplace
+            <% } %>
+          </h1>
+          <p class="mvsm-search-count mb-0">
+            <strong><%= totalResults %></strong> <%= totalResults === 1 ? 'result' : 'results' %> found
+            <% if (safeFilters.type === 'all' && totalResults > 0) { %>
+              <span class="text-muted">
+                (<%= safeTotalProducts %> <%= safeTotalProducts === 1 ? 'product' : 'products' %>, <%= safeTotalServices %> <%= safeTotalServices === 1 ? 'service business' : 'service businesses' %>)
+              </span>
+            <% } %>
+          </p>
         </div>
-        <div class="col-md-4 mt-3 mt-md-0">
-             <form action="/search" method="GET" class="d-flex">
-                <input class="form-control me-2" type="search" name="q" value="<%= query %>" placeholder="Search...">
-                <button class="btn btn-outline-primary" type="submit">Search</button>
-            </form>
+
+        <!-- Compound Search Input (preserves active filters via hidden inputs) -->
+        <form action="/search" method="GET" class="mvsm-search-inline-form" role="search">
+          <% if (safeFilters.category) { %><input type="hidden" name="category" value="<%= safeFilters.category %>"><% } %>
+          <% if (safeFilters.type && safeFilters.type !== 'all') { %><input type="hidden" name="type" value="<%= safeFilters.type %>"><% } %>
+          <% if (safeFilters.minPrice) { %><input type="hidden" name="minPrice" value="<%= safeFilters.minPrice %>"><% } %>
+          <% if (safeFilters.maxPrice) { %><input type="hidden" name="maxPrice" value="<%= safeFilters.maxPrice %>"><% } %>
+          <% if (safeFilters.minRating) { %><input type="hidden" name="minRating" value="<%= safeFilters.minRating %>"><% } %>
+          <% if (safeFilters.location) { %><input type="hidden" name="location" value="<%= safeFilters.location %>"><% } %>
+          <% if (safeFilters.availability) { %><input type="hidden" name="availability" value="1"><% } %>
+          <% if (safeSort && safeSort !== 'relevance') { %><input type="hidden" name="sort" value="<%= safeSort %>"><% } %>
+          <div class="mvsm-search-inline-box">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="search" name="q" value="<%= safeQuery %>" placeholder="Search products, cafés, services..." aria-label="Search marketplace">
+            <button type="submit" class="mvsm-search-inline-btn">Search</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Segmented Type Tabs + Mobile Filter Button + Sort Dropdown -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+        <div class="mvsm-segmented-tabs" role="tablist" aria-label="Filter by result type">
+          <a href="<%= buildSearchUrl({ type: 'all', page: '' }) %>" class="mvsm-seg-tab <%= safeFilters.type === 'all' ? 'is-active' : '' %>" role="tab" aria-selected="<%= safeFilters.type === 'all' ? 'true' : 'false' %>">All</a>
+          <a href="<%= buildSearchUrl({ type: 'product', page: '' }) %>" class="mvsm-seg-tab <%= safeFilters.type === 'product' ? 'is-active' : '' %>" role="tab" aria-selected="<%= safeFilters.type === 'product' ? 'true' : 'false' %>">Products</a>
+          <a href="<%= buildSearchUrl({ type: 'service', page: '' }) %>" class="mvsm-seg-tab <%= safeFilters.type === 'service' ? 'is-active' : '' %>" role="tab" aria-selected="<%= safeFilters.type === 'service' ? 'true' : 'false' %>">Services</a>
         </div>
+
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <button
+            type="button"
+            class="mvsm-filter-trigger d-lg-none"
+            id="mvsmFilterOpenBtn"
+            aria-controls="mvsmFilterDrawer"
+            aria-expanded="false"
+          >
+            <i class="fas fa-sliders-h" aria-hidden="true"></i>
+            <span>Filter</span>
+            <% if (activeChips.length > 0) { %>
+              <span class="mvsm-filter-count"><%= activeChips.length %></span>
+            <% } %>
+          </button>
+
+          <form action="/search" method="GET" class="d-flex align-items-center gap-2" id="mvsmSortForm">
+            <input type="hidden" name="q" value="<%= safeQuery %>">
+            <% if (safeFilters.category) { %><input type="hidden" name="category" value="<%= safeFilters.category %>"><% } %>
+            <% if (safeFilters.type && safeFilters.type !== 'all') { %><input type="hidden" name="type" value="<%= safeFilters.type %>"><% } %>
+            <% if (safeFilters.minPrice) { %><input type="hidden" name="minPrice" value="<%= safeFilters.minPrice %>"><% } %>
+            <% if (safeFilters.maxPrice) { %><input type="hidden" name="maxPrice" value="<%= safeFilters.maxPrice %>"><% } %>
+            <% if (safeFilters.minRating) { %><input type="hidden" name="minRating" value="<%= safeFilters.minRating %>"><% } %>
+            <% if (safeFilters.location) { %><input type="hidden" name="location" value="<%= safeFilters.location %>"><% } %>
+            <% if (safeFilters.availability) { %><input type="hidden" name="availability" value="1"><% } %>
+            <label for="mvsmSortSelect" class="visually-hidden">Sort results</label>
+            <select id="mvsmSortSelect" name="sort" class="form-select form-select-sm mvsm-sort-select" onchange="this.form.submit()">
+              <option value="relevance" <%= safeSort === 'relevance' ? 'selected' : '' %>>Sort: Relevance</option>
+              <option value="newest" <%= safeSort === 'newest' ? 'selected' : '' %>>Newest</option>
+              <option value="rating_desc" <%= safeSort === 'rating_desc' ? 'selected' : '' %>>Highest Rated</option>
+              <option value="price_asc" <%= safeSort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+              <option value="price_desc" <%= safeSort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+            </select>
+          </form>
+        </div>
+      </div>
+
+      <!-- Removable Active Filter Chips -->
+      <% if (activeChips.length > 0) { %>
+        <div class="mvsm-chips-row" aria-label="Active filters">
+          <% activeChips.forEach(chip => { %>
+            <a href="<%= chip.removeUrl %>" class="mvsm-filter-chip" aria-label="Remove filter <%= chip.label %>">
+              <span><%= chip.label %></span>
+              <i class="fas fa-times" aria-hidden="true"></i>
+            </a>
+          <% }) %>
+          <a href="/search<%= safeQuery ? '?q=' + encodeURIComponent(safeQuery) : '' %>" class="mvsm-chips-clear">Clear all</a>
+        </div>
+      <% } %>
+
+      <% if (typeof priceRangeSwapped !== 'undefined' && priceRangeSwapped) { %>
+        <div class="mvsm-inline-notice" role="status">
+          <i class="fas fa-info-circle" aria-hidden="true"></i>
+          <span>Minimum price was higher than maximum price, so we swapped the range for you.</span>
+        </div>
+      <% } %>
     </div>
+  </section>
 
-    <div class="row">
-        <!-- Sidebar Filters -->
-        <div class="col-lg-3 mb-4">
-            <button class="btn btn-outline-primary d-lg-none w-100 mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
-                <i class="fas fa-filter me-2"></i> Toggle Filters
-            </button>
-            <div class="collapse d-lg-block" id="filterCollapse">
-                <div class="card shadow-sm border-0">
-                    <div class="card-header bg-white fw-bold">
-                        <i class="fas fa-filter me-2"></i> Filters
-                    </div>
-                    <div class="card-body">
-                        <form action="/search" method="GET">
-                            <input type="hidden" name="q" value="<%= query %>">
-                            
-                            <!-- Type Filter -->
-                            <div class="mb-4">
-                                <label class="form-label fw-bold small text-uppercase">Result Type</label>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="type" id="typeAll" value="all" <%= filters.type === 'all' ? 'checked' : '' %>>
-                                    <label class="form-check-label" for="typeAll">All</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="type" id="typeProduct" value="product" <%= filters.type === 'product' ? 'checked' : '' %>>
-                                    <label class="form-check-label" for="typeProduct">Products Only</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="type" id="typeService" value="service" <%= filters.type === 'service' ? 'checked' : '' %>>
-                                    <label class="form-check-label" for="typeService">Services Only</label>
-                                </div>
-                            </div>
+  <!-- Main Content Grid -->
+  <div class="row g-4 mt-1">
+    <!-- Desktop Sticky Filter Sidebar -->
+    <aside class="col-lg-3 d-none d-lg-block" aria-label="Search filters">
+      <div class="mvsm-filter-card">
+        <div class="mvsm-filter-card-header">
+          <span class="fw-semibold"><i class="fas fa-sliders-h me-2 text-primary" aria-hidden="true"></i>Filters</span>
+          <% if (activeChips.length > 0) { %>
+            <a href="/search<%= safeQuery ? '?q=' + encodeURIComponent(safeQuery) : '' %>" class="mvsm-filter-reset-link">Reset</a>
+          <% } %>
+        </div>
+        <div class="mvsm-filter-card-body">
+          <form action="/search" method="GET">
+            <input type="hidden" name="q" value="<%= safeQuery %>">
+            <% if (safeFilters.category) { %><input type="hidden" name="category" value="<%= safeFilters.category %>"><% } %>
+            <% if (safeSort && safeSort !== 'relevance') { %><input type="hidden" name="sort" value="<%= safeSort %>"><% } %>
 
-                            <!-- Price Range -->
-                            <div class="mb-4">
-                                <label class="form-label fw-bold small text-uppercase">Price Range (<%= currency %>)</label>
-                                <div class="d-flex gap-2">
-                                    <input type="number" class="form-control form-control-sm" name="minPrice" placeholder="Min" value="<%= filters.minPrice %>">
-                                    <span class="align-self-center">-</span>
-                                    <input type="number" class="form-control form-control-sm" name="maxPrice" placeholder="Max" value="<%= filters.maxPrice %>">
-                                </div>
-                            </div>
-
-                            <!-- Rating Filter -->
-                            <div class="mb-4">
-                                <label class="form-label fw-bold small text-uppercase">Minimum Rating</label>
-                                <select class="form-select form-select-sm" name="minRating">
-                                    <option value="">Any Rating</option>
-                                    <option value="4" <%= filters.minRating == 4 ? 'selected' : '' %>>4 Stars & Up</option>
-                                    <option value="3" <%= filters.minRating == 3 ? 'selected' : '' %>>3 Stars & Up</option>
-                                    <option value="2" <%= filters.minRating == 2 ? 'selected' : '' %>>2 Stars & Up</option>
-                                </select>
-                            </div>
-
-                            <!-- Location -->
-                            <div class="mb-4">
-                                <label class="form-label fw-bold small text-uppercase">Location</label>
-                                <input type="text" class="form-control form-control-sm" name="location" placeholder="City or Address" value="<%= filters.location %>">
-                                <div class="form-text x-small">Matches business address</div>
-                            </div>
-
-                            <!-- Availability -->
-                            <div class="mb-4">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="availability" name="availability" value="1" <%= filters.availability ? 'checked' : '' %>>
-                                    <label class="form-check-label fw-bold small text-uppercase" for="availability">Available Now</label>
-                                </div>
-                            </div>
-
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
-                                <a href="/search?q=<%= query %>" class="btn btn-outline-secondary btn-sm">Reset</a>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+            <!-- Result Type -->
+            <div class="mvsm-filter-group">
+              <div class="mvsm-filter-label">Result Type</div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="type" id="dTypeAll" value="all" <%= safeFilters.type === 'all' ? 'checked' : '' %>>
+                <label class="form-check-label" for="dTypeAll">All</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="type" id="dTypeProduct" value="product" <%= safeFilters.type === 'product' ? 'checked' : '' %>>
+                <label class="form-check-label" for="dTypeProduct">Products Only</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="type" id="dTypeService" value="service" <%= safeFilters.type === 'service' ? 'checked' : '' %>>
+                <label class="form-check-label" for="dTypeService">Services Only</label>
+              </div>
             </div>
+
+            <!-- Price Range (hidden when viewing Services Only since businesses aren't priced directly) -->
+            <% if (safeFilters.type !== 'service') { %>
+              <div class="mvsm-filter-group">
+                <div class="mvsm-filter-label">Price Range (<%= currency %>)</div>
+                <div class="d-flex align-items-center gap-2">
+                  <input type="number" min="0" step="any" class="form-control form-control-sm" name="minPrice" placeholder="Min" value="<%= safeFilters.minPrice %>" aria-label="Minimum price">
+                  <span class="text-muted">&ndash;</span>
+                  <input type="number" min="0" step="any" class="form-control form-control-sm" name="maxPrice" placeholder="Max" value="<%= safeFilters.maxPrice %>" aria-label="Maximum price">
+                </div>
+              </div>
+            <% } %>
+
+            <!-- Minimum Rating -->
+            <div class="mvsm-filter-group">
+              <label for="dMinRating" class="mvsm-filter-label">Minimum Rating</label>
+              <select class="form-select form-select-sm" id="dMinRating" name="minRating">
+                <option value="">Any Rating</option>
+                <option value="4" <%= safeFilters.minRating === '4' ? 'selected' : '' %>>4 Stars &amp; Up</option>
+                <option value="3" <%= safeFilters.minRating === '3' ? 'selected' : '' %>>3 Stars &amp; Up</option>
+                <option value="2" <%= safeFilters.minRating === '2' ? 'selected' : '' %>>2 Stars &amp; Up</option>
+              </select>
+            </div>
+
+            <!-- Location -->
+            <div class="mvsm-filter-group">
+              <label for="dLocation" class="mvsm-filter-label">Location</label>
+              <input type="text" class="form-control form-control-sm" id="dLocation" name="location" placeholder="City or area" value="<%= safeFilters.location %>">
+              <div class="form-text x-small">Matches business address</div>
+            </div>
+
+            <!-- Availability -->
+            <div class="mvsm-filter-group">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="dAvailability" name="availability" value="1" <%= safeFilters.availability ? 'checked' : '' %>>
+                <label class="form-check-label fw-semibold small" for="dAvailability">Available Now</label>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 pt-2">
+              <button type="submit" class="mvsm-btn-primary w-100">Apply Filters</button>
+              <a href="/search<%= safeQuery ? '?q=' + encodeURIComponent(safeQuery) : '' %>" class="mvsm-drawer-btn-outline">Reset</a>
+            </div>
+          </form>
         </div>
+      </div>
+    </aside>
 
-        <!-- Results Area -->
-        <div class="col-lg-9">
-            <% if (products.length === 0 && serviceBusinesses.length === 0) { %>
-                <div class="alert alert-info text-center py-5 rounded-3 border-0 shadow-sm">
-                    <i class="fas fa-search fa-3x mb-3 text-secondary"></i>
-                    <h4>No results found</h4>
-                    <p class="text-muted">Try adjusting your filters or search terms.</p>
-                </div>
+    <!-- Results Column -->
+    <div class="col-lg-9">
+      <% if (products.length === 0 && serviceBusinesses.length === 0) { %>
+        <div class="mvsm-empty-state">
+          <div class="mvsm-empty-icon" aria-hidden="true"><i class="fas fa-search"></i></div>
+          <h2 class="mvsm-empty-title">No matching results found</h2>
+          <p class="mvsm-empty-text">Try adjusting your search keywords, removing a filter, or browsing everything available on MVSM.</p>
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <% if (activeChips.length > 0) { %>
+              <a href="/search<%= safeQuery ? '?q=' + encodeURIComponent(safeQuery) : '' %>" class="mvsm-btn-primary">Clear filters</a>
             <% } %>
+            <a href="/search" class="mvsm-drawer-btn-outline" style="width: auto; padding: 0.5rem 1.25rem;">Browse all</a>
+          </div>
+        </div>
+      <% } %>
 
-            <!-- PRODUCT RESULTS -->
-            <% if (products.length > 0) { %>
-                <div class="mb-4 mb-md-5">
-                    <h4 class="mb-3 border-bottom pb-2 text-secondary section-heading"><i class="fas fa-box-open me-2"></i>Product Results</h4>
-                    <div class="row row-cols-2 row-cols-md-3 g-2 g-md-4">
-                        <% products.forEach(product => { %>
-                            <div class="col">
-                                <div class="card h-100 shadow-sm border-0 product-card">
-                                    <div class="position-relative">
-                                        <img src="<%= (product.images && product.images.length > 0) ? product.images[0] : 'https://source.unsplash.com/400x300/?product,' + product.category %>" class="card-img-top" alt="<%= product.name %>" style="height: 180px; object-fit: cover;">
-                                        <% if(product.stock <= 0) { %>
-                                            <span class="position-absolute top-0 end-0 bg-secondary text-white px-2 py-1 m-2 rounded small">Out of Stock</span>
-                                        <% } %>
-                                    </div>
-                                    <div class="card-body">
-                                        <h6 class="card-title text-truncate mb-1" title="<%= product.name %>"><%= product.name %></h6>
-                                        <div class="mb-2">
-                                            <span class="fw-bold text-primary"><%= formatCurrency(product.price) %></span>
-                                        </div>
-                                        <div class="small text-warning mb-2">
-                                            <% 
-                                                const rating = product.rating || 0;
-                                                const stars = Math.round(rating);
-                                                for(let i=0; i<5; i++) {
-                                                    if(i < stars) { %> <i class="fas fa-star"></i> <% } 
-                                                    else { %> <i class="far fa-star"></i> <% }
-                                                }
-                                            %>
-                                            <span class="text-muted ms-1">(<%= product.reviewCount || 0 %>)</span>
-                                        </div>
-                                        
-                                        <% if(product.business) { %>
-                                            <p class="card-text x-small text-muted mb-0"><i class="fas fa-store me-1"></i> <%= product.business.name %></p>
-                                        <% } %>
-                                    </div>
-                                    <div class="card-footer bg-white border-top-0 pt-0 pb-3">
-                                        <% if(user) { %>
-                                            <% if(product.stock > 0) { %>
-                                                <form action="/cart/add" method="POST">
-                                                    <input type="hidden" name="itemId" value="<%= product._id %>">
-                                                    <input type="hidden" name="itemType" value="product">
-                                                    <input type="hidden" name="quantity" value="1">
-                                                    <button type="submit" class="btn btn-outline-primary w-100 btn-sm fw-bold">Add to Cart</button>
-                                                </form>
-                                            <% } else { %>
-                                                <button class="btn btn-secondary w-100 btn-sm" disabled>Unavailable</button>
-                                            <% } %>
-                                        <% } else { %>
-                                            <a href="/users/login" class="btn btn-outline-secondary w-100 btn-sm">Login</a>
-                                        <% } %>
-                                    </div>
-                                </div>
-                            </div>
-                        <% }) %>
-                    </div>
+      <!-- PRODUCT RESULTS -->
+      <% if (products.length > 0) { %>
+        <section class="mb-5" aria-labelledby="search-products-heading">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mvsm-search-section-heading mb-0" id="search-products-heading">
+              <i class="fas fa-shopping-bag me-2 text-primary" aria-hidden="true"></i>Products
+            </h2>
+            <span class="text-muted small"><%= safeTotalProducts %> total</span>
+          </div>
+
+          <div class="mvsm-search-products-grid">
+            <% products.forEach(product => { %>
+              <article class="mvsm-biz-card">
+                <a href="/products/<%= product._id %>" class="mvsm-card-media-link">
+                  <div class="mvsm-card-media">
+                    <% if (product.images && product.images.length > 0) { %>
+                      <img src="<%= product.images[0] %>" alt="<%= product.name %>" loading="lazy">
+                    <% } else { %>
+                      <div class="mvsm-card-placeholder">
+                        <i class="fas fa-shopping-bag" aria-hidden="true"></i>
+                      </div>
+                    <% } %>
+                    <% if (product.stock <= 0) { %>
+                      <span class="mvsm-stock-badge">Out of Stock</span>
+                    <% } %>
+                  </div>
+                </a>
+
+                <div class="mvsm-biz-body">
+                  <h3 class="mvsm-biz-name">
+                    <a href="/products/<%= product._id %>" title="<%= product.name %>"><%= product.name %></a>
+                  </h3>
+                  <p class="mvsm-item-price"><%= formatCurrency(product.price) %></p>
+
+                  <div class="mvsm-rating-row" aria-label="<%= (product.rating || 0).toFixed(1) %> out of 5 stars">
+                    <% const pStars = Math.round(product.rating || 0); %>
+                    <% for (let i = 0; i < 5; i++) { %>
+                      <i class="<%= i < pStars ? 'fas' : 'far' %> fa-star" aria-hidden="true"></i>
+                    <% } %>
+                    <span class="text-muted ms-1">(<%= product.reviewCount || 0 %>)</span>
+                  </div>
+
+                  <% if (product.business) { %>
+                    <p class="mvsm-biz-location">
+                      <i class="fas fa-store" aria-hidden="true"></i>
+                      <a href="/shop/<%= product.business._id %>" class="mvsm-store-link"><%= product.business.name %></a>
+                    </p>
+                  <% } %>
                 </div>
-            <% } %>
 
-            <!-- SERVICE RESULTS -->
-            <% if (serviceBusinesses.length > 0) { %>
-                <div class="mb-4 mb-md-5">
-                    <h4 class="mb-3 border-bottom pb-2 text-secondary section-heading"><i class="fas fa-tools me-2"></i>Service Businesses</h4>
-                    <div class="row row-cols-1 row-cols-md-2 g-2 g-md-3">
-                        <% serviceBusinesses.forEach(business => { %>
-                            <div class="col">
-                                <div class="card shadow-sm border-0">
-                                    <div class="card-body">
-                                        <div class="row align-items-center">
-                                            <div class="col-auto">
-                                                <% if (business.image) { %>
-                                                    <img src="<%= business.image %>" alt="<%= business.name %>" class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover;">
-                                                <% } else { %>
-                                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center text-secondary" style="width: 60px; height: 60px;">
-                                                        <i class="fas fa-store fa-lg"></i>
-                                                    </div>
-                                                <% } %>
-                                            </div>
-                                            <div class="col">
-                                                <div class="d-flex justify-content-between">
-                                                    <h5 class="card-title mb-1"><%= business.name %></h5>
-                                                    <div class="text-warning small">
-                                                        <i class="fas fa-star"></i> <%= (business.rating || 0).toFixed(1) %>
-                                                    </div>
-                                                </div>
-                                                <p class="text-muted small mb-1"><%= business.serviceList || 'General Services' %></p>
-                                                <div class="d-flex gap-3 text-muted x-small">
-                                                    <span><i class="fas fa-users me-1"></i> <%= business.operatorCount %> ops</span>
-                                                    <span><i class="fas fa-clock me-1"></i> ~<%= business.waitTime %>m wait</span>
-                                                    <% if(business.address) { %>
-                                                        <span class="text-truncate" style="max-width: 150px;"><i class="fas fa-map-marker-alt me-1"></i> <%= business.address %></span>
-                                                    <% } %>
-                                                </div>
-                                            </div>
-                                <div class="mt-auto">
-                                    <a href="/shop/<%= business._id %>" class="btn btn-success btn-sm w-100 fw-bold">Book Service</a>
-                                </div>
-                            </div>
+                <div class="mvsm-biz-footer">
+                  <% if (user) { %>
+                    <% if (product.stock > 0) { %>
+                      <form action="/cart/add" method="POST">
+                        <input type="hidden" name="itemId" value="<%= product._id %>">
+                        <input type="hidden" name="itemType" value="product">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="mvsm-btn-outline-card">Add to Cart</button>
+                      </form>
+                    <% } else { %>
+                      <button type="button" class="mvsm-btn-outline-card" disabled>Unavailable</button>
+                    <% } %>
+                  <% } else { %>
+                    <a href="/products/<%= product._id %>" class="mvsm-btn-outline-card">View Details</a>
+                  <% } %>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+
+      <!-- SERVICE BUSINESS RESULTS -->
+      <% if (serviceBusinesses.length > 0) { %>
+        <section class="mb-5" aria-labelledby="search-services-heading">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mvsm-search-section-heading mb-0" id="search-services-heading">
+              <i class="fas fa-tools me-2 text-primary" aria-hidden="true"></i>Service Businesses
+            </h2>
+            <span class="text-muted small"><%= safeTotalServices %> total</span>
+          </div>
+
+          <div class="row row-cols-1 row-cols-md-2 g-3">
+            <% serviceBusinesses.forEach(business => { %>
+              <div class="col">
+                <article class="mvsm-biz-card h-100">
+                  <div class="mvsm-biz-body">
+                    <div class="d-flex align-items-start gap-3">
+                      <a href="/shop/<%= business._id %>" class="flex-shrink-0 text-decoration-none">
+                        <% if (business.image) { %>
+                          <img src="<%= business.image %>" alt="<%= business.name %>" class="mvsm-service-thumb" loading="lazy">
+                        <% } else { %>
+                          <div class="mvsm-service-thumb mvsm-service-thumb-placeholder">
+                            <i class="fas fa-store" aria-hidden="true"></i>
+                          </div>
+                        <% } %>
+                      </a>
+                      <div class="flex-grow-1 min-width-0">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                          <h3 class="mvsm-biz-name mb-1">
+                            <a href="/shop/<%= business._id %>"><%= business.name %></a>
+                          </h3>
+                          <span class="mvsm-preview-rating flex-shrink-0">
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                            <%= (business.rating || 0).toFixed(1) %>
+                          </span>
                         </div>
+                        <% if (business.category) { %>
+                          <span class="mvsm-pill mb-2"><%= business.category %></span>
+                        <% } %>
+                        <p class="mvsm-biz-desc mb-2"><%= business.serviceList || 'General Services' %></p>
+                        <div class="d-flex flex-wrap gap-3 text-muted x-small">
+                          <span><i class="fas fa-users me-1" aria-hidden="true"></i><%= business.operatorCount %> active <%= business.operatorCount === 1 ? 'operator' : 'operators' %></span>
+                          <% if (business.address) { %>
+                            <span class="text-truncate" style="max-width: 180px;"><i class="fas fa-map-marker-alt me-1" aria-hidden="true"></i><%= business.address %></span>
+                          <% } %>
+                        </div>
+                      </div>
                     </div>
-                <% }) %>
-                    </div>
-                </div>
-            <% } %>
-        </div>
+                  </div>
+                  <div class="mvsm-biz-footer">
+                    <a href="/shop/<%= business._id %>" class="mvsm-btn-primary w-100">Book Service</a>
+                  </div>
+                </article>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+
+      <!-- Pagination -->
+      <% if (safePagination.totalPages > 1) { %>
+        <nav class="mvsm-pagination" aria-label="Search results pagination">
+          <% if (safePagination.hasPrev) { %>
+            <a href="<%= buildSearchUrl({ page: safePagination.page - 1 }) %>" class="mvsm-page-btn">&larr; Previous</a>
+          <% } else { %>
+            <span class="mvsm-page-btn is-disabled">&larr; Previous</span>
+          <% } %>
+
+          <span class="mvsm-page-status">Page <%= safePagination.page %> of <%= safePagination.totalPages %></span>
+
+          <% if (safePagination.hasNext) { %>
+            <a href="<%= buildSearchUrl({ page: safePagination.page + 1 }) %>" class="mvsm-page-btn">Next &rarr;</a>
+          <% } else { %>
+            <span class="mvsm-page-btn is-disabled">Next &rarr;</span>
+          <% } %>
+        </nav>
+      <% } %>
     </div>
+  </div>
 </div>
 
-<style>
-.x-small {
-    font-size: 0.8rem;
-}
-.product-card:hover {
-    transform: translateY(-2px);
-    transition: transform 0.2s;
-}
-</style>
+<!-- Mobile Slide-Over Filter Drawer -->
+<div class="mvsm-drawer-backdrop d-lg-none" id="mvsmFilterBackdrop" aria-hidden="true"></div>
+<aside class="mvsm-drawer d-lg-none" id="mvsmFilterDrawer" aria-label="Search filters" aria-hidden="true">
+  <div class="mvsm-drawer-header">
+    <span class="mvsm-wordmark">Filters</span>
+    <button type="button" class="mvsm-drawer-close" id="mvsmFilterCloseBtn" aria-label="Close filters">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <form action="/search" method="GET" class="d-flex flex-column flex-grow-1">
+    <input type="hidden" name="q" value="<%= safeQuery %>">
+    <% if (safeFilters.category) { %><input type="hidden" name="category" value="<%= safeFilters.category %>"><% } %>
+    <% if (safeSort && safeSort !== 'relevance') { %><input type="hidden" name="sort" value="<%= safeSort %>"><% } %>
+
+    <div class="mvsm-drawer-body px-3">
+      <div class="mvsm-filter-group">
+        <div class="mvsm-filter-label">Result Type</div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="type" id="mTypeAll" value="all" <%= safeFilters.type === 'all' ? 'checked' : '' %>>
+          <label class="form-check-label" for="mTypeAll">All</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="type" id="mTypeProduct" value="product" <%= safeFilters.type === 'product' ? 'checked' : '' %>>
+          <label class="form-check-label" for="mTypeProduct">Products Only</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="type" id="mTypeService" value="service" <%= safeFilters.type === 'service' ? 'checked' : '' %>>
+          <label class="form-check-label" for="mTypeService">Services Only</label>
+        </div>
+      </div>
+
+      <% if (safeFilters.type !== 'service') { %>
+        <div class="mvsm-filter-group">
+          <div class="mvsm-filter-label">Price Range (<%= currency %>)</div>
+          <div class="d-flex align-items-center gap-2">
+            <input type="number" min="0" step="any" class="form-control" name="minPrice" placeholder="Min" value="<%= safeFilters.minPrice %>" aria-label="Minimum price">
+            <span class="text-muted">&ndash;</span>
+            <input type="number" min="0" step="any" class="form-control" name="maxPrice" placeholder="Max" value="<%= safeFilters.maxPrice %>" aria-label="Maximum price">
+          </div>
+        </div>
+      <% } %>
+
+      <div class="mvsm-filter-group">
+        <label for="mMinRating" class="mvsm-filter-label">Minimum Rating</label>
+        <select class="form-select" id="mMinRating" name="minRating">
+          <option value="">Any Rating</option>
+          <option value="4" <%= safeFilters.minRating === '4' ? 'selected' : '' %>>4 Stars &amp; Up</option>
+          <option value="3" <%= safeFilters.minRating === '3' ? 'selected' : '' %>>3 Stars &amp; Up</option>
+          <option value="2" <%= safeFilters.minRating === '2' ? 'selected' : '' %>>2 Stars &amp; Up</option>
+        </select>
+      </div>
+
+      <div class="mvsm-filter-group">
+        <label for="mLocation" class="mvsm-filter-label">Location</label>
+        <input type="text" class="form-control" id="mLocation" name="location" placeholder="City or area" value="<%= safeFilters.location %>">
+        <div class="form-text x-small">Matches business address</div>
+      </div>
+
+      <div class="mvsm-filter-group">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="mAvailability" name="availability" value="1" <%= safeFilters.availability ? 'checked' : '' %>>
+          <label class="form-check-label fw-semibold small" for="mAvailability">Available Now</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="mvsm-drawer-footer">
+      <button type="submit" class="mvsm-btn-primary w-100 mvsm-drawer-btn-solid">Show Results</button>
+      <a href="/search<%= safeQuery ? '?q=' + encodeURIComponent(safeQuery) : '' %>" class="mvsm-drawer-btn-outline">Reset Filters</a>
+    </div>
+  </form>
+</aside>
+
+<script>
+  (function () {
+    const openBtn = document.getElementById('mvsmFilterOpenBtn');
+    const closeBtn = document.getElementById('mvsmFilterCloseBtn');
+    const drawer = document.getElementById('mvsmFilterDrawer');
+    const backdrop = document.getElementById('mvsmFilterBackdrop');
+    if (!openBtn || !closeBtn || !drawer || !backdrop) return;
+
+    function isOpen() {
+      return drawer.classList.contains('is-open');
+    }
+
+    function openFilter() {
+      drawer.classList.add('is-open');
+      backdrop.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+      backdrop.setAttribute('aria-hidden', 'false');
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    }
+
+    function closeFilter(restoreFocus) {
+      if (!isOpen()) return;
+      drawer.classList.remove('is-open');
+      backdrop.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      backdrop.setAttribute('aria-hidden', 'true');
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (restoreFocus) openBtn.focus();
+    }
+
+    openBtn.addEventListener('click', openFilter);
+    closeBtn.addEventListener('click', function () { closeFilter(true); });
+    backdrop.addEventListener('click', function () { closeFilter(true); });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && isOpen()) closeFilter(true);
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 992 && isOpen()) closeFilter(false);
+    });
+  })();
+</script>
