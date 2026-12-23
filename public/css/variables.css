@@ -1,0 +1,56 @@
+:root {
+  /* Surfaces & Canvas */
+  --color-bg: #FAF9F6;              /* Warm off-white page canvas */
+  --color-surface: #FFFFFF;         /* Cards, search bar, navbar */
+  --color-surface-subtle: #F3F2EE;  /* Subtle tile/section tint */
+  --color-surface-contrast: #132A27;/* Deep pine-charcoal SME pitch band (high contrast) */
+
+  /* Text */
+  --color-text: #111827;            /* Deep charcoal primary */
+  --color-text-muted: #4B5563;      /* Muted slate secondary (WCAG AA on #FAF9F6 & #FFFFFF) */
+  --color-text-subtle: #6B7280;     /* Tertiary labels/placeholders */
+  --color-text-inverse: #F9FAFB;    /* Text on contrast section */
+
+  /* Borders */
+  --color-border: #E5E7EB;          /* Soft hairline border */
+  --color-border-strong: #D1D5DB;   /* Hover / input focus border */
+
+  /* Brand Accent (Single Primary: Deep Emerald) */
+  --color-primary: #0F766E;
+  --color-primary-hover: #0D5F59;
+  --color-primary-soft: #ECFDF5;    /* Subtle badge/icon tint */
+  --color-primary-ring: rgba(15, 118, 110, 0.22);
+
+  /* Restrained Warm Accent (badges, stars, verified accents only) */
+  --color-warm: #B45309;            /* WCAG AA text/icon amber */
+  --color-warm-star: #D97706;
+  --color-warm-soft: #FFFBEB;
+
+  /* Status (subtle, non-competing) */
+  --color-success: #15803D;
+  --color-success-soft: #F0FDF4;
+  --color-danger: #B91C1C;
+
+  /* Typography */
+  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Layout & Spacing */
+  --container-max: 1200px;
+  --navbar-height: 68px;
+  --space-section: clamp(3rem, 6vw, 4.5rem);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Minimal Shadows (hairline-first design) */
+  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-sm: 0 4px 12px rgba(17, 24, 39, 0.06);
+  --shadow-card-preview: 0 12px 28px rgba(17, 24, 39, 0.08);
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+}

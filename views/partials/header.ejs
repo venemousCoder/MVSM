@@ -1,76 +1,70 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
-  <div class="container">
-    <a class="navbar-brand fw-bold" href="/"><i class="fas fa-store me-2"></i>MVSM</a>
+<header class="mvsm-navbar sticky-top" id="mvsmNavbar">
+  <div class="mvsm-container mvsm-navbar-inner">
+    <!-- Left: Minimalist Storefront Mark + Wordmark -->
+    <a class="mvsm-brand text-decoration-none d-inline-flex align-items-center gap-2" href="/" aria-label="MVSM Home">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="flex-shrink-0">
+        <rect width="32" height="32" rx="8" fill="#0F766E"/>
+        <path d="M8 13.5L9.5 8.5H22.5L24 13.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7.5 13.5H24.5C24.5 15.1569 23.1569 16.5 21.5 16.5C19.8431 16.5 18.5 15.1569 18.5 13.5C18.5 15.1569 17.1569 16.5 15.5 16.5C13.8431 16.5 12.5 15.1569 12.5 13.5C12.5 15.1569 11.1569 16.5 9.5 16.5C7.84315 16.5 7.5 15.1569 7.5 13.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M9.5 16.5V23.5H22.5V16.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13.5 23.5V19.5H18.5V23.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="mvsm-wordmark">MVSM</span>
+    </a>
 
-    <div class="d-flex align-items-center gap-2 ms-auto d-lg-none">
-      <% if (user) { %>
-        <a class="nav-link text-white position-relative p-2" href="/notifications" aria-label="Notifications">
-          <i class="fas fa-bell"></i>
-          <% if (typeof unreadNotificationsCount !== 'undefined' && unreadNotificationsCount > 0) { %>
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.5rem;">
-              <%= unreadNotificationsCount %>
-            </span>
-          <% } %>
-        </a>
-        <a class="nav-link text-white p-2" href="/cart" aria-label="Cart">
-          <i class="fas fa-shopping-cart"></i>
-        </a>
-      <% } %>
-      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-    </div>
-    
-    <div class="collapse navbar-collapse" id="navbarMain">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+    <!-- Desktop Navigation (unchanged layout) -->
+    <nav class="d-none d-lg-flex flex-grow-1 align-items-center" aria-label="Primary navigation">
+      <ul class="navbar-nav flex-row mx-auto mvsm-nav-links">
         <li class="nav-item">
-          <a class="nav-link" href="/">Home</a>
+          <a class="nav-link mvsm-nav-link" href="/search">Browse</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="/about">About</a>
+          <a class="nav-link mvsm-nav-link" href="/#how-it-works">How It Works</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="/contact">Contact</a>
+          <a class="nav-link mvsm-nav-link" href="/about">About</a>
         </li>
       </ul>
-      
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2 gap-lg-0">
+
+      <ul class="navbar-nav flex-row align-items-center mvsm-nav-actions">
         <% if (user) { %>
-          <li class="nav-item me-2 position-relative d-none d-lg-block">
-            <a class="nav-link" href="/notifications">
-              <i class="fas fa-bell"></i>
+          <li class="nav-item position-relative">
+            <a class="mvsm-icon-btn" href="/notifications" aria-label="Notifications">
+              <i class="fas fa-bell" aria-hidden="true"></i>
               <% if (typeof unreadNotificationsCount !== 'undefined' && unreadNotificationsCount > 0) { %>
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.5rem;">
+                <span class="mvsm-badge-dot">
                   <%= unreadNotificationsCount %>
                   <span class="visually-hidden">unread messages</span>
                 </span>
               <% } %>
             </a>
           </li>
-          <li class="nav-item me-2 d-none d-lg-block">
-            <a class="nav-link" href="/cart">
-              <i class="fas fa-shopping-cart"></i> Cart
+          <li class="nav-item">
+            <a class="nav-link mvsm-nav-link d-inline-flex align-items-center gap-2" href="/cart">
+              <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+              <span>Cart</span>
             </a>
           </li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="fas fa-user-circle me-1"></i> <%= user.name %>
+            <a class="nav-link mvsm-nav-link dropdown-toggle d-inline-flex align-items-center gap-2" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fas fa-user-circle" aria-hidden="true"></i>
+              <span><%= user.name %></span>
             </a>
-            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-              <% if(user.role === 'sme_owner') { %>
+            <ul class="dropdown-menu dropdown-menu-end mvsm-dropdown" aria-labelledby="userDropdown">
+              <% if (user.role === 'sme_owner') { %>
                 <li><a class="dropdown-item" href="/sme/dashboard">Dashboard</a></li>
-              <% } else if(user.role === 'operator') { %>
-                 <li><a class="dropdown-item" href="/operator/dashboard">Dashboard</a></li>
-              <% } else if(user.role === 'admin') { %>
-                 <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
+              <% } else if (user.role === 'operator') { %>
+                <li><a class="dropdown-item" href="/operator/dashboard">Dashboard</a></li>
+              <% } else if (user.role === 'admin') { %>
+                <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
               <% } %>
               <li>
-                  <a class="dropdown-item d-flex justify-content-between align-items-center" href="/orders">
-                      My Orders
-                      <% if (typeof activeOrdersCount !== 'undefined' && activeOrdersCount > 0) { %>
-                          <span class="badge bg-primary rounded-pill"><%= activeOrdersCount %></span>
-                      <% } %>
-                  </a>
+                <a class="dropdown-item d-flex justify-content-between align-items-center" href="/orders">
+                  My Orders
+                  <% if (typeof activeOrdersCount !== 'undefined' && activeOrdersCount > 0) { %>
+                    <span class="badge rounded-pill mvsm-badge-primary"><%= activeOrdersCount %></span>
+                  <% } %>
+                </a>
               </li>
               <li><a class="dropdown-item" href="/users/profile">Profile</a></li>
               <li><hr class="dropdown-divider"></li>
@@ -79,16 +73,165 @@
           </li>
         <% } else { %>
           <li class="nav-item">
-            <a class="nav-link" href="/users/login">Login</a>
+            <a class="nav-link mvsm-nav-link mvsm-login-link" href="/users/login">Log In</a>
           </li>
-          <li class="nav-item ms-lg-2">
-            <a class="btn btn-outline-light btn-sm w-100 w-lg-auto" href="/users/signup">Sign Up</a>
-          </li>
-          <li class="nav-item ms-lg-2">
-            <a class="btn btn-warning btn-sm text-dark fw-bold w-100 w-lg-auto" href="/users/business/register">For Business</a>
+          <li class="nav-item">
+            <a class="mvsm-btn-primary" href="/users/business/register">List Your Business</a>
           </li>
         <% } %>
       </ul>
-    </div>
+    </nav>
+
+    <!-- Mobile Hamburger Toggle ONLY -->
+    <button
+      class="mvsm-toggler d-lg-none"
+      type="button"
+      id="mvsmNavToggler"
+      aria-controls="mvsmDrawer"
+      aria-expanded="false"
+      aria-label="Open navigation menu"
+    >
+      <span class="mvsm-toggler-icon" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
   </div>
-</nav>
+</header>
+
+<!-- Fixed Mobile Drawer Backdrop (outside header flex row) -->
+<div class="mvsm-drawer-backdrop d-lg-none" id="mvsmDrawerBackdrop" aria-hidden="true"></div>
+
+<!-- Fixed Slide-Out Mobile Sidebar Drawer (outside header flex row) -->
+<aside class="mvsm-drawer d-lg-none" id="mvsmDrawer" aria-label="Mobile navigation" aria-hidden="true">
+  <div class="mvsm-drawer-header">
+    <a class="mvsm-brand text-decoration-none d-inline-flex align-items-center gap-2" href="/" aria-label="MVSM Home">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="flex-shrink-0">
+        <rect width="32" height="32" rx="8" fill="#0F766E"/>
+        <path d="M8 13.5L9.5 8.5H22.5L24 13.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7.5 13.5H24.5C24.5 15.1569 23.1569 16.5 21.5 16.5C19.8431 16.5 18.5 15.1569 18.5 13.5C18.5 15.1569 17.1569 16.5 15.5 16.5C13.8431 16.5 12.5 15.1569 12.5 13.5C12.5 15.1569 11.1569 16.5 9.5 16.5C7.84315 16.5 7.5 15.1569 7.5 13.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M9.5 16.5V23.5H22.5V16.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13.5 23.5V19.5H18.5V23.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="mvsm-wordmark">MVSM</span>
+    </a>
+    <button type="button" class="mvsm-drawer-close" id="mvsmDrawerClose" aria-label="Close navigation menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="mvsm-drawer-body" aria-label="Mobile menu links">
+    <a class="mvsm-drawer-link" href="/search">Browse</a>
+    <a class="mvsm-drawer-link" href="/#how-it-works">How It Works</a>
+    <a class="mvsm-drawer-link" href="/about">About</a>
+
+    <% if (user) { %>
+      <div class="mvsm-drawer-divider" role="separator"></div>
+      <% if (user.role === 'sme_owner') { %>
+        <a class="mvsm-drawer-link" href="/sme/dashboard">Dashboard</a>
+      <% } else if (user.role === 'operator') { %>
+        <a class="mvsm-drawer-link" href="/operator/dashboard">Dashboard</a>
+      <% } else if (user.role === 'admin') { %>
+        <a class="mvsm-drawer-link" href="/admin/dashboard">Dashboard</a>
+      <% } %>
+      <a class="mvsm-drawer-link d-flex justify-content-between align-items-center" href="/notifications">
+        <span>Notifications</span>
+        <% if (typeof unreadNotificationsCount !== 'undefined' && unreadNotificationsCount > 0) { %>
+          <span class="badge rounded-pill mvsm-badge-primary"><%= unreadNotificationsCount %></span>
+        <% } %>
+      </a>
+      <a class="mvsm-drawer-link" href="/cart">Cart</a>
+      <a class="mvsm-drawer-link d-flex justify-content-between align-items-center" href="/orders">
+        <span>My Orders</span>
+        <% if (typeof activeOrdersCount !== 'undefined' && activeOrdersCount > 0) { %>
+          <span class="badge rounded-pill mvsm-badge-primary"><%= activeOrdersCount %></span>
+        <% } %>
+      </a>
+      <a class="mvsm-drawer-link" href="/users/profile">Profile</a>
+    <% } %>
+  </nav>
+
+  <div class="mvsm-drawer-footer">
+    <% if (user) { %>
+      <a class="mvsm-drawer-btn-outline mvsm-drawer-btn-danger" href="/users/logout">Logout</a>
+    <% } else { %>
+      <a class="mvsm-drawer-btn-outline" href="/users/login">Log In</a>
+      <a class="mvsm-btn-primary w-100 mvsm-drawer-btn-solid" href="/users/business/register">List Your Business</a>
+    <% } %>
+  </div>
+</aside>
+
+<script>
+  (function () {
+    const toggler = document.getElementById('mvsmNavToggler');
+    const drawer = document.getElementById('mvsmDrawer');
+    const backdrop = document.getElementById('mvsmDrawerBackdrop');
+    const closeBtn = document.getElementById('mvsmDrawerClose');
+    if (!toggler || !drawer || !backdrop || !closeBtn) return;
+
+    function isOpen() {
+      return drawer.classList.contains('is-open');
+    }
+
+    function openDrawer() {
+      drawer.classList.add('is-open');
+      backdrop.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+      backdrop.setAttribute('aria-hidden', 'false');
+      toggler.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    }
+
+    function closeDrawer(restoreFocus) {
+      if (!isOpen()) return;
+      drawer.classList.remove('is-open');
+      backdrop.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      backdrop.setAttribute('aria-hidden', 'true');
+      toggler.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (restoreFocus) {
+        toggler.focus();
+      }
+    }
+
+    toggler.addEventListener('click', function () {
+      if (isOpen()) {
+        closeDrawer(false);
+      } else {
+        openDrawer();
+      }
+    });
+
+    closeBtn.addEventListener('click', function () {
+      closeDrawer(true);
+    });
+
+    backdrop.addEventListener('click', function () {
+      closeDrawer(true);
+    });
+
+    drawer.addEventListener('click', function (event) {
+      if (event.target.closest('a')) {
+        closeDrawer(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && isOpen()) {
+        closeDrawer(true);
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 992 && isOpen()) {
+        closeDrawer(false);
+      }
+    });
+  })();
+</script>

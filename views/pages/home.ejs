@@ -1,203 +1,423 @@
-    <!-- Hero Section -->
-    <div class="bg-dark text-white p-4 p-md-5 mb-4 rounded-3 text-center home-hero" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/assets/shops.png') no-repeat center center; background-size: cover;">
-        <div class="container-fluid py-3 py-md-5">
-            <h1 class="display-5 fw-bold">Find Everything You Need</h1>
-            <p class="col-md-8 fs-4 mx-auto">Connecting you with the best local retail and service businesses.</p>
-            
-            <div class="row justify-content-center mt-3 mt-md-4">
-                <div class="col-md-6">
-                    <form action="/search" method="GET" class="d-flex gap-2">
-                        <input class="form-control form-control-lg" type="search" name="q" placeholder="Search products, services..." aria-label="Search">
-                        <button class="btn btn-primary btn-lg px-3 px-md-4" type="submit"><i class="fas fa-search d-md-none"></i><span class="d-none d-md-inline">Search</span></button>
-                    </form>
+    <!-- Phase 1: Split Hero Section -->
+<section class="mvsm-hero" aria-label="Discover local businesses">
+  <div class="mvsm-container">
+    <div class="mvsm-hero-grid">
+      <!-- Left Column: Value + Unified Compound Search -->
+      <div>
+        <div class="mvsm-hero-eyebrow">
+          <i class="fas fa-store" aria-hidden="true"></i>
+          <span>Local retail &amp; services</span>
+        </div>
+        <h1 class="mvsm-hero-title">Discover trusted local shops—or put yours online.</h1>
+        <p class="mvsm-hero-subhead">
+          Shop everyday goods, book neighborhood services, or launch a clean storefront your customers can find in seconds.
+        </p>
+
+        <!-- Unified Compound Search Bar -->
+        <form action="/search" method="GET" class="mvsm-search-bar" role="search">
+          <div class="mvsm-search-field">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input
+              type="search"
+              name="q"
+              class="mvsm-search-input"
+              placeholder="Products, cafés, repairs..."
+              aria-label="Search products, cafés, or services"
+            >
+          </div>
+          <span class="mvsm-search-divider" aria-hidden="true"></span>
+          <label for="heroCategorySelect" class="visually-hidden">Category</label>
+          <select id="heroCategorySelect" name="category" class="mvsm-search-select" aria-label="Filter by category">
+            <option value="">All categories</option>
+            <option value="Retail">Retail</option>
+            <option value="Services">Services</option>
+            <option value="Food">Food &amp; Cafés</option>
+            <option value="Health">Health</option>
+            <option value="Technology">Technology</option>
+          </select>
+          <button type="submit" class="mvsm-search-submit">
+            <span>Search</span>
+          </button>
+        </form>
+
+        <a href="/users/business/register" class="mvsm-hero-sme-link">
+          <span>Run a local business?</span>
+          <strong>Create your free storefront</strong>
+          <span class="mvsm-hero-sme-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+
+      <!-- Right Column: Realistic Mini-Storefront Preview Card -->
+      <div class="mvsm-preview-stage" aria-label="Example storefront preview">
+        <div class="mvsm-preview-backplate" aria-hidden="true"></div>
+        <div class="mvsm-preview-card">
+          <div class="mvsm-preview-browserbar">
+            <span class="mvsm-preview-url">mvsm.app/shop/kora-roasters</span>
+            <span class="mvsm-preview-tag">Preview</span>
+          </div>
+          <div class="mvsm-preview-media">
+            <!-- Lightweight crisp architectural café/retail illustration (0 external requests) -->
+            <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist storefront preview graphic">
+              <rect width="400" height="300" fill="#ECE8DE"/>
+              <rect y="232" width="400" height="68" fill="#E0DBD0"/>
+              <!-- Building facade -->
+              <rect x="64" y="64" width="272" height="176" rx="8" fill="#FAF9F6" stroke="#D6D1C6" stroke-width="2"/>
+              <!-- Awning -->
+              <path d="M52 118C52 112 56 108 62 108H338C344 108 348 112 348 118L340 144H60L52 118Z" fill="#0F766E"/>
+              <rect x="108" y="108" width="28" height="36" fill="#FFFFFF" fill-opacity="0.18"/>
+              <rect x="164" y="108" width="28" height="36" fill="#FFFFFF" fill-opacity="0.18"/>
+              <rect x="220" y="108" width="28" height="36" fill="#FFFFFF" fill-opacity="0.18"/>
+              <rect x="276" y="108" width="28" height="36" fill="#FFFFFF" fill-opacity="0.18"/>
+              <path d="M60 144C60 151.732 66.268 158 74 158C81.732 158 88 151.732 88 144H60Z" fill="#0D5F59"/>
+              <path d="M88 144C88 151.732 94.268 158 102 158C109.732 158 116 151.732 116 144H88Z" fill="#0F766E"/>
+              <path d="M116 144C116 151.732 122.268 158 130 158C137.732 158 144 151.732 144 144H116Z" fill="#0D5F59"/>
+              <path d="M144 144C144 151.732 150.268 158 158 158C165.732 158 172 151.732 172 144H144Z" fill="#0F766E"/>
+              <path d="M172 144C172 151.732 178.268 158 186 158C193.732 158 200 151.732 200 144H172Z" fill="#0D5F59"/>
+              <path d="M200 144C200 151.732 206.268 158 214 158C221.732 158 228 151.732 228 144H200Z" fill="#0F766E"/>
+              <path d="M228 144C228 151.732 234.268 158 242 158C249.732 158 256 151.732 256 144H228Z" fill="#0D5F59"/>
+              <path d="M256 144C256 151.732 262.268 158 270 158C277.732 158 284 151.732 284 144H256Z" fill="#0F766E"/>
+              <path d="M284 144C284 151.732 290.268 158 298 158C305.732 158 312 151.732 312 144H284Z" fill="#0D5F59"/>
+              <path d="M312 144C312 151.732 318.268 158 326 158C333.732 158 340 151.732 340 144H312Z" fill="#0F766E"/>
+              <!-- Signboard -->
+              <rect x="138" y="80" width="124" height="18" rx="4" fill="#132A27"/>
+              <rect x="156" y="87" width="88" height="4" rx="2" fill="#FAF9F6" fill-opacity="0.9"/>
+              <!-- Display Window -->
+              <rect x="86" y="168" width="136" height="52" rx="4" fill="#DCEAE7" stroke="#C4D4D0" stroke-width="2"/>
+              <rect x="102" y="198" width="24" height="22" rx="3" fill="#B45309" fill-opacity="0.65"/>
+              <rect x="136" y="190" width="20" height="30" rx="3" fill="#0F766E" fill-opacity="0.55"/>
+              <rect x="166" y="202" width="40" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.8"/>
+              <!-- Door -->
+              <rect x="242" y="168" width="68" height="72" rx="4" fill="#FFFFFF" stroke="#C4D4D0" stroke-width="2"/>
+              <rect x="252" y="178" width="48" height="34" rx="2" fill="#DCEAE7"/>
+              <circle cx="298" cy="220" r="3" fill="#0F766E"/>
+              <!-- Planter -->
+              <rect x="44" y="218" width="26" height="22" rx="3" fill="#B45309" fill-opacity="0.75"/>
+              <circle cx="57" cy="206" r="14" fill="#0F766E" fill-opacity="0.8"/>
+              <circle cx="48" cy="212" r="8" fill="#15803D" fill-opacity="0.75"/>
+              <!-- Side planter -->
+              <rect x="330" y="218" width="26" height="22" rx="3" fill="#B45309" fill-opacity="0.75"/>
+              <circle cx="343" cy="205" r="13" fill="#0F766E" fill-opacity="0.8"/>
+              <!-- Subtle warm sun -->
+              <circle cx="344" cy="48" r="16" fill="#D97706" fill-opacity="0.16"/>
+            </svg>
+            <span class="mvsm-preview-status">
+              <span class="mvsm-status-dot" aria-hidden="true"></span>
+              Open now
+            </span>
+            <span class="mvsm-preview-verified">
+              <i class="fas fa-check-circle" aria-hidden="true"></i>
+              Verified
+            </span>
+          </div>
+          <div class="mvsm-preview-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h2 class="mvsm-preview-name">Kora Roasters &amp; Bakery</h2>
+              <span class="mvsm-preview-rating" aria-label="4.9 out of 5 stars">
+                <i class="fas fa-star" aria-hidden="true"></i>
+                4.9
+              </span>
+            </div>
+            <div class="mvsm-preview-meta">
+              <span class="mvsm-preview-category">Food &amp; Café</span>
+              <span><i class="fas fa-map-marker-alt me-1" aria-hidden="true"></i>Victoria Island</span>
+            </div>
+            <div class="mvsm-preview-actions">
+              <a href="/search?category=Food" class="mvsm-preview-btn-view">View Storefront</a>
+              <a href="/users/business/register" class="mvsm-preview-btn-contact" title="Claim a storefront like this" aria-label="Claim a storefront like this">
+                <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Phase 2: Browse Categories -->
+<section class="mvsm-section" id="browse-categories" aria-labelledby="categories-heading">
+  <div class="mvsm-container">
+    <div class="mvsm-section-header">
+      <div>
+        <h2 class="mvsm-section-title" id="categories-heading">Browse Categories</h2>
+        <p class="mvsm-section-sub">Explore local shops and everyday services by category.</p>
+      </div>
+      <a href="/search" class="mvsm-section-link">Explore all <span aria-hidden="true">&rarr;</span></a>
+    </div>
+
+    <div class="mvsm-categories-grid">
+      <a href="/search?category=Retail" class="mvsm-category-tile">
+        <span class="mvsm-category-icon" aria-hidden="true"><i class="fas fa-shopping-bag"></i></span>
+        <span class="mvsm-category-label">Retail</span>
+      </a>
+      <a href="/search?category=Services" class="mvsm-category-tile">
+        <span class="mvsm-category-icon" aria-hidden="true"><i class="fas fa-tools"></i></span>
+        <span class="mvsm-category-label">Services</span>
+      </a>
+      <a href="/search?category=Food" class="mvsm-category-tile">
+        <span class="mvsm-category-icon" aria-hidden="true"><i class="fas fa-mug-hot"></i></span>
+        <span class="mvsm-category-label">Food &amp; Cafés</span>
+      </a>
+      <a href="/search?category=Health" class="mvsm-category-tile">
+        <span class="mvsm-category-icon" aria-hidden="true"><i class="fas fa-heartbeat"></i></span>
+        <span class="mvsm-category-label">Health</span>
+      </a>
+      <a href="/search?category=Technology" class="mvsm-category-tile">
+        <span class="mvsm-category-icon" aria-hidden="true"><i class="fas fa-laptop"></i></span>
+        <span class="mvsm-category-label">Technology</span>
+      </a>
+      <a href="/search" class="mvsm-category-tile mvsm-category-tile-all">
+        <span class="mvsm-category-icon" aria-hidden="true"><i class="fas fa-th-large"></i></span>
+        <span class="mvsm-category-label">View All</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Phase 2: Featured Local Businesses -->
+<section class="mvsm-section mvsm-section-bordered" aria-labelledby="featured-businesses-heading">
+  <div class="mvsm-container">
+    <div class="mvsm-section-header">
+      <div>
+        <h2 class="mvsm-section-title" id="featured-businesses-heading">Featured Local Businesses</h2>
+        <p class="mvsm-section-sub">Active storefronts and service providers ready to serve you.</p>
+      </div>
+      <a href="/search" class="mvsm-section-link">View all <span aria-hidden="true">&rarr;</span></a>
+    </div>
+
+    <% if (businesses && businesses.length > 0) { %>
+      <div class="mvsm-biz-grid">
+        <% businesses.forEach(business => { %>
+          <article class="mvsm-biz-card">
+            <a href="/shop/<%= business._id %>" class="mvsm-card-media-link" tabindex="-1" aria-hidden="true">
+              <div class="mvsm-card-media">
+                <% if (business.image) { %>
+                  <img src="<%= business.image %>" alt="<%= business.name %>" loading="lazy">
+                <% } else { %>
+                  <div class="mvsm-card-placeholder">
+                    <i class="fas <%= business.type === 'service' ? 'fa-tools' : 'fa-store' %>" aria-hidden="true"></i>
+                  </div>
+                <% } %>
+                <span class="mvsm-biz-status">
+                  <span class="mvsm-status-dot" aria-hidden="true"></span>
+                  Active
+                </span>
+              </div>
+            </a>
+            <div class="mvsm-biz-body">
+              <div class="mvsm-biz-pills">
+                <span class="mvsm-pill"><%= business.category %></span>
+                <span class="mvsm-pill mvsm-pill-muted text-capitalize"><%= business.type %></span>
+              </div>
+              <h3 class="mvsm-biz-name">
+                <a href="/shop/<%= business._id %>"><%= business.name %></a>
+              </h3>
+              <p class="mvsm-biz-desc"><%= business.description %></p>
+              <% if (business.address) { %>
+                <p class="mvsm-biz-location">
+                  <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                  <span><%= business.address %></span>
+                </p>
+              <% } %>
+            </div>
+            <div class="mvsm-biz-footer">
+              <a href="/shop/<%= business._id %>" class="mvsm-btn-outline-card">
+                Visit Storefront
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="mvsm-empty-state">
+        <div class="mvsm-empty-icon" aria-hidden="true"><i class="fas fa-store"></i></div>
+        <h3 class="mvsm-empty-title">No local businesses listed yet</h3>
+        <p class="mvsm-empty-text">Be one of the first shops or service providers to launch a storefront on MVSM.</p>
+        <a href="/users/business/register" class="mvsm-btn-primary">List Your Business</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Phase 2: Latest Products & Popular Services (Real DB Records) -->
+<% if ((products && products.length > 0) || (services && services.length > 0)) { %>
+  <% if (products && products.length > 0) { %>
+    <section class="mvsm-section mvsm-section-bordered" aria-labelledby="latest-products-heading">
+      <div class="mvsm-container">
+        <div class="mvsm-section-header">
+          <div>
+            <h2 class="mvsm-section-title" id="latest-products-heading">Latest Products</h2>
+            <p class="mvsm-section-sub">Freshly listed items from active local retail stores.</p>
+          </div>
+          <a href="/search?type=product" class="mvsm-section-link">Browse products <span aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <div class="mvsm-biz-grid">
+          <% products.forEach(product => { %>
+            <article class="mvsm-biz-card">
+              <a href="/products/<%= product._id %>" class="mvsm-card-media-link" tabindex="-1" aria-hidden="true">
+                <div class="mvsm-card-media">
+                  <% if (product.images && product.images.length > 0) { %>
+                    <img src="<%= product.images[0] %>" alt="<%= product.name %>" loading="lazy">
+                  <% } else { %>
+                    <div class="mvsm-card-placeholder">
+                      <i class="fas fa-shopping-bag" aria-hidden="true"></i>
+                    </div>
+                  <% } %>
                 </div>
-            </div>
+              </a>
+              <div class="mvsm-biz-body">
+                <% if (product.category) { %>
+                  <div class="mvsm-biz-pills">
+                    <span class="mvsm-pill"><%= product.category %></span>
+                  </div>
+                <% } %>
+                <h3 class="mvsm-biz-name">
+                  <a href="/products/<%= product._id %>"><%= product.name %></a>
+                </h3>
+                <p class="mvsm-item-price"><%= formatCurrency(product.price) %></p>
+                <% if (product.business) { %>
+                  <p class="mvsm-biz-location">
+                    <i class="fas fa-store" aria-hidden="true"></i>
+                    <span><%= product.business.name %></span>
+                  </p>
+                <% } %>
+              </div>
+              <div class="mvsm-biz-footer mvsm-item-footer">
+                <a href="/products/<%= product._id %>" class="mvsm-btn-outline-card flex-grow-1">View Item</a>
+                <% if (user) { %>
+                  <form action="/cart/add" method="POST" class="d-flex">
+                    <input type="hidden" name="itemId" value="<%= product._id %>">
+                    <input type="hidden" name="itemType" value="product">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="mvsm-btn-icon-cart" aria-label="Add <%= product.name %> to cart" title="Add to Cart">
+                      <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                    </button>
+                  </form>
+                <% } %>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+  <% } %>
 
-            <% if (!user) { %>
-                <div class="mt-3 mt-md-4 d-flex justify-content-center gap-2 flex-wrap">
-                    <a href="/users/signup" class="btn btn-outline-light btn-sm btn-md-lg">Join as Customer</a>
-                    <a href="/users/business/register" class="btn btn-warning btn-sm btn-md-lg">Register Business</a>
+  <% if (services && services.length > 0) { %>
+    <section class="mvsm-section mvsm-section-bordered" aria-labelledby="popular-services-heading">
+      <div class="mvsm-container">
+        <div class="mvsm-section-header">
+          <div>
+            <h2 class="mvsm-section-title" id="popular-services-heading">Popular Services</h2>
+            <p class="mvsm-section-sub">Trusted local services ready to book when you need them.</p>
+          </div>
+          <a href="/search?type=service" class="mvsm-section-link">Browse services <span aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <div class="mvsm-biz-grid">
+          <% services.forEach(service => { %>
+            <article class="mvsm-biz-card">
+              <a href="/services/<%= service._id %>" class="mvsm-card-media-link" tabindex="-1" aria-hidden="true">
+                <div class="mvsm-card-media">
+                  <% if (service.images && service.images.length > 0) { %>
+                    <img src="<%= service.images[0] %>" alt="<%= service.name %>" loading="lazy">
+                  <% } else { %>
+                    <div class="mvsm-card-placeholder">
+                      <i class="fas fa-tools" aria-hidden="true"></i>
+                    </div>
+                  <% } %>
                 </div>
-            <% } %>
+              </a>
+              <div class="mvsm-biz-body">
+                <div class="mvsm-biz-pills">
+                  <span class="mvsm-pill">Service</span>
+                  <% if (service.duration) { %>
+                    <span class="mvsm-pill mvsm-pill-muted"><%= service.duration %> mins</span>
+                  <% } %>
+                </div>
+                <h3 class="mvsm-biz-name">
+                  <a href="/services/<%= service._id %>"><%= service.name %></a>
+                </h3>
+                <p class="mvsm-item-price"><%= formatCurrency(service.price) %></p>
+                <p class="mvsm-biz-desc"><%= service.description %></p>
+              </div>
+              <div class="mvsm-biz-footer">
+                <a href="/services/<%= service._id %>" class="mvsm-btn-outline-card">
+                  View Details
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </article>
+          <% }) %>
         </div>
+      </div>
+    </section>
+  <% } %>
+<% } %>
+
+<!-- Phase 2: Built for Small Businesses (Contrasting SME Pitch & How It Works) -->
+<section class="mvsm-sme-section" id="how-it-works" aria-labelledby="sme-pitch-heading">
+  <div class="mvsm-container">
+    <div class="mvsm-sme-header">
+      <span class="mvsm-sme-eyebrow">Built for Small Businesses</span>
+      <h2 class="mvsm-sme-title" id="sme-pitch-heading">Give your local business a storefront customers trust.</h2>
+      <p class="mvsm-sme-sub">
+        Whether you run a neighborhood café, retail shop, or repair service, MVSM gives you clean tools to showcase your catalog and get discovered.
+      </p>
     </div>
 
-    <!-- Categories Section -->
-    <div class="container mb-4 mb-md-5 px-0 px-md-3">
-        <h2 class="section-heading text-md-center mb-3 mb-md-4">Browse Categories</h2>
-        <div class="row row-cols-3 row-cols-sm-5 g-2 g-md-3 justify-content-center">
-            <div class="col text-center">
-                <a href="/search?category=Retail" class="text-decoration-none text-dark">
-                    <div class="card h-100 border-0 shadow-sm category-card">
-                        <div class="card-body">
-                            <i class="fas fa-shopping-bag fa-2x text-primary mb-2"></i>
-                            <h5 class="card-title fs-6">Retail</h5>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col text-center">
-                <a href="/search?category=Services" class="text-decoration-none text-dark">
-                    <div class="card h-100 border-0 shadow-sm category-card">
-                        <div class="card-body">
-                            <i class="fas fa-tools fa-2x text-success mb-2"></i>
-                            <h5 class="card-title fs-6">Services</h5>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col text-center">
-                <a href="/search?category=Food" class="text-decoration-none text-dark">
-                    <div class="card h-100 border-0 shadow-sm category-card">
-                        <div class="card-body">
-                            <i class="fas fa-utensils fa-2x text-danger mb-2"></i>
-                            <h5 class="card-title fs-6">Food</h5>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col text-center">
-                <a href="/search?category=Health" class="text-decoration-none text-dark">
-                    <div class="card h-100 border-0 shadow-sm category-card">
-                        <div class="card-body">
-                            <i class="fas fa-heartbeat fa-2x text-info mb-2"></i>
-                            <h5 class="card-title fs-6">Health</h5>
-                        </div>
-                    </div>
-                </a>
-            </div>
-             <div class="col text-center">
-                <a href="/search?category=Technology" class="text-decoration-none text-dark">
-                    <div class="card h-100 border-0 shadow-sm category-card">
-                        <div class="card-body">
-                            <i class="fas fa-laptop fa-2x text-warning mb-2"></i>
-                            <h5 class="card-title fs-6">Tech</h5>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        </div>
+    <!-- 3 Value Cards -->
+    <div class="mvsm-sme-values">
+      <div class="mvsm-sme-card">
+        <div class="mvsm-sme-icon" aria-hidden="true"><i class="fas fa-link"></i></div>
+        <h3>Your Own Storefront Link</h3>
+        <p>Get a dedicated page with your logo, hours, location, and reviews—easy to share on WhatsApp, Instagram, or flyers.</p>
+      </div>
+      <div class="mvsm-sme-card">
+        <div class="mvsm-sme-icon" aria-hidden="true"><i class="fas fa-mobile-alt"></i></div>
+        <h3>Mobile-Friendly Catalog</h3>
+        <p>List physical products or bookable services that load fast and look crisp on any customer's smartphone.</p>
+      </div>
+      <div class="mvsm-sme-card">
+        <div class="mvsm-sme-icon" aria-hidden="true"><i class="fas fa-compass"></i></div>
+        <h3>Direct Customer Discovery</h3>
+        <p>Show up when local buyers search by category or need—without setting up complicated websites or ad campaigns.</p>
+      </div>
     </div>
 
-    <!-- Featured Businesses -->
-    <div class="container mb-4 mb-md-5 px-0 px-md-3">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3 class="section-heading">Featured Businesses</h3>
-            <a href="/businesses" class="btn btn-outline-primary btn-sm">View All</a>
+    <!-- 3-Step Horizontal Flow -->
+    <div class="mvsm-steps" aria-label="How it works in three steps">
+      <div class="mvsm-step">
+        <span class="mvsm-step-num">1</span>
+        <div>
+          <h4>Register</h4>
+          <p>Create your business account in minutes.</p>
         </div>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 g-md-4">
-            <% if(businesses && businesses.length > 0) { %>
-                <% businesses.forEach(business => { %>
-                    <div class="col">
-                        <div class="card h-100 shadow-sm">
-                            <!-- Business Image or Placeholder -->
-                            <img src="<%= business.image ? business.image : 'https://source.unsplash.com/400x200/?store,' + business.type %>" class="card-img-top" alt="<%= business.name %>" style="height: 160px; object-fit: cover;">
-                            <div class="card-body">
-                                <h5 class="card-title text-truncate" title="<%= business.name %>"><%= business.name %></h5>
-                                <p class="card-text text-muted small text-truncate mb-1"><%= business.category %> • <%= business.type %></p>
-                                <p class="card-text text-truncate d-none d-md-block"><%= business.description %></p>
-                            </div>
-                            <div class="card-footer bg-white border-top-0">
-                                <a href="/shop/<%= business._id %>" class="btn btn-primary btn-sm w-100">Visit Store</a>
-                            </div>
-                        </div>
-                    </div>
-                <% }) %>
-            <% } else { %>
-                <p class="text-muted">No businesses found.</p>
-            <% } %>
+      </div>
+      <span class="mvsm-step-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+      <div class="mvsm-step">
+        <span class="mvsm-step-num">2</span>
+        <div>
+          <h4>Add Products / Services</h4>
+          <p>Upload items, pricing, and operating hours.</p>
         </div>
+      </div>
+      <span class="mvsm-step-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+      <div class="mvsm-step">
+        <span class="mvsm-step-num">3</span>
+        <div>
+          <h4>Get Customers</h4>
+          <p>Receive orders and bookings directly.</p>
+        </div>
+      </div>
     </div>
 
-    <!-- Latest Products -->
-    <div class="container mb-4 mb-md-5 px-0 px-md-3">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3 class="section-heading">Latest Products</h3>
-            <a href="/products" class="btn btn-outline-primary btn-sm">View All</a>
-        </div>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 g-md-4">
-             <% if(products && products.length > 0) { %>
-                <% products.forEach(product => { %>
-                    <div class="col">
-                        <div class="card h-100 shadow-sm">
-                            <img src="<%= (product.images && product.images.length > 0) ? product.images[0] : 'https://source.unsplash.com/400x300/?product,' + product.category %>" class="card-img-top" alt="<%= product.name %>">
-                            <div class="card-body">
-                                <h5 class="card-title text-truncate" title="<%= product.name %>"><%= product.name %></h5>
-                                <p class="card-text fw-bold text-primary mb-1"><%= formatCurrency(product.price) %></p>
-                                <% if(product.business) { %>
-                                    <p class="card-text small text-muted text-truncate mb-1"><%= product.business.name %></p>
-                                <% } %>
-                                
-                                <% if(product.tags && product.tags.length > 0) { %>
-                                    <div class="mb-1 d-none d-md-block">
-                                        <% product.tags.slice(0, 3).forEach(tag => { %>
-                                            <span class="badge bg-light text-dark border"><%= tag %></span>
-                                        <% }) %>
-                                    </div>
-                                <% } %>
-                            </div>
-                            <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center gap-1">
-                                <a href="/products/<%= product._id %>" class="btn btn-outline-dark btn-sm flex-grow-1">View</a>
-                                <% if(user) { %>
-                                    <form action="/cart/add" method="POST" class="d-flex">
-                                        <input type="hidden" name="itemId" value="<%= product._id %>">
-                                        <input type="hidden" name="itemType" value="product">
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-cart-plus"></i></button>
-                                    </form>
-                                <% } %>
-                            </div>
-                        </div>
-                    </div>
-                <% }) %>
-            <% } else { %>
-                <p class="text-muted">No products found.</p>
-            <% } %>
-        </div>
+    <div class="mvsm-sme-cta">
+      <a href="/users/business/register" class="mvsm-btn-sme-cta">
+        Start Listing Your Business
+        <span aria-hidden="true">&rarr;</span>
+      </a>
     </div>
-
-    <!-- Popular Services -->
-    <div class="container mb-4 mb-md-5 px-0 px-md-3">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3 class="section-heading">Popular Services</h3>
-            <a href="/services" class="btn btn-outline-primary btn-sm">View All</a>
-        </div>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 g-md-4">
-            <% if(services && services.length > 0) { %>
-                <% services.forEach(service => { %>
-                    <div class="col">
-                        <div class="card h-100 shadow-sm">
-                            <div class="position-relative mobile-card-img" style="height: 180px; overflow: hidden;">
-                                <% if(service.images && service.images.length > 0) { %>
-                                    <img src="<%= service.images[0] %>" class="card-img-top h-100 w-100" alt="<%= service.name %>" style="object-fit: cover;">
-                                <% } else { %>
-                                    <div class="d-flex align-items-center justify-content-center h-100 bg-light text-secondary">
-                                        <i class="fas fa-tools fa-2x opacity-25"></i>
-                                    </div>
-                                <% } %>
-                            </div>
-                            <div class="card-body">
-                                <h5 class="card-title text-truncate" title="<%= service.name %>"><%= service.name %></h5>
-                                <p class="card-text fw-bold text-success mb-1"><%= formatCurrency(service.price) %> <small class="text-muted fw-normal d-block d-sm-inline">/ <%= service.duration %> mins</small></p>
-                                <p class="card-text line-clamp-2 d-none d-md-block"><%= service.description.substring(0, 80) %>...</p>
-                                
-                                <% if(service.tags && service.tags.length > 0) { %>
-                                    <div class="mb-1 d-none d-md-block">
-                                        <% service.tags.slice(0, 3).forEach(tag => { %>
-                                            <span class="badge bg-light text-dark border"><%= tag %></span>
-                                        <% }) %>
-                                    </div>
-                                <% } %>
-
-                            </div>
-                             <div class="card-footer bg-white border-top-0">
-                                <a href="/services/<%= service._id %>" class="btn btn-outline-success btn-sm w-100">Details</a>
-                            </div>
-                        </div>
-                    </div>
-                <% }) %>
-            <% } else { %>
-                 <p class="text-muted">No services found.</p>
-            <% } %>
-        </div>
-    </div>
+  </div>
+</section>
