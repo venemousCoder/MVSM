@@ -49,6 +49,11 @@ const UserSchema = new mongoose.Schema({
   lockUntil: {
     type: Date
   },
+  currency: {
+    type: String,
+    enum: ['NGN', 'USD', 'EUR'],
+    default: 'NGN'
+  },
   createdAt: {
     type: Date,
     default: Date.now

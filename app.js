@@ -10,6 +10,7 @@ require('dotenv').config();
 
 const Notification = require('./models/Notification');
 const Order = require('./models/Order');
+const { getActiveCurrency, getCurrencyConfig, formatCurrency, SUPPORTED_CURRENCIES } = require('./utils/currency');
 
 const app = express();
 
@@ -58,7 +59,14 @@ app.use(async (req, res, next) => {
   res.locals.error_msg = req.flash('error_msg');
   res.locals.error = req.flash('error');
   res.locals.user = req.user || null;
-  res.locals.currency = '₦';
+
+  const activeCurrencyCode = await getActiveCurrency();
+  const activeCurrencyConfig = getCurrencyConfig(activeCurrencyCode);
+  res.locals.currencyCode = activeCurrencyCode;
+  res.locals.currency = activeCurrencyConfig.symbol;
+  res.locals.currencyConfig = activeCurrencyConfig;
+  res.locals.supportedCurrencies = SUPPORTED_CURRENCIES;
+  res.locals.formatCurrency = (amount, overrideCode) => formatCurrency(amount, overrideCode || activeCurrencyCode);
   
   if (req.user) {
       try {

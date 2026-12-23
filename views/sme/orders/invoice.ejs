@@ -51,15 +51,15 @@
                     <tr>
                         <td><%= item.name || (item.product ? item.product.name : 'Unknown Item') %></td>
                         <td class="text-end"><%= item.quantity %></td>
-                        <td class="text-end">₦<%= item.price.toFixed(2) %></td>
-                        <td class="text-end">₦<%= (item.quantity * item.price).toFixed(2) %></td>
+                        <td class="text-end"><%= formatCurrency(item.price, order.currency || 'NGN') %></td>
+                        <td class="text-end"><%= formatCurrency(item.quantity * item.price, order.currency || 'NGN') %></td>
                     </tr>
                 <% }); %>
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="3" class="text-end">Total</th>
-                    <th class="text-end">₦<%= order.totalAmount.toFixed(2) %></th>
+                    <th colspan="3" class="text-end">Total (<%= order.currency || 'NGN' %>)</th>
+                    <th class="text-end"><%= formatCurrency(order.totalAmount, order.currency || 'NGN') %></th>
                 </tr>
             </tfoot>
         </table>

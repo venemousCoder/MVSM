@@ -30,7 +30,7 @@
                                 <span class="badge bg-secondary">Inactive</span>
                             <% } %>
                         </h5>
-                        <small class="text-muted">$<%= service.price %></small>
+                        <small class="text-muted"><%= formatCurrency(service.price) %></small>
                     </div>
                     <p class="mb-1"><%= service.description %></p>
                     <div class="d-flex w-100 justify-content-between align-items-center mt-2">

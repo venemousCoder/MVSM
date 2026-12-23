@@ -21,14 +21,14 @@
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
                             <h6 class="my-0"><%= item.name || (item.product ? item.product.name : 'Unknown Item') %></h6>
-                            <small class="text-muted"><%= item.quantity %> x <%= currency %><%= item.price.toFixed(2) %></small>
+                            <small class="text-muted"><%= item.quantity %> x <%= formatCurrency(item.price, order.currency || 'NGN') %></small>
                         </div>
-                        <span class="text-muted"><%= currency %><%= (item.quantity * item.price).toFixed(2) %></span>
+                        <span class="text-muted"><%= formatCurrency(item.quantity * item.price, order.currency || 'NGN') %></span>
                     </li>
                 <% }); %>
                 <li class="list-group-item d-flex justify-content-between bg-light">
-                    <span>Total (USD)</span>
-                    <strong><%= currency %><%= order.totalAmount.toFixed(2) %></strong>
+                    <span>Total (<%= order.currency || 'NGN' %>)</span>
+                    <strong><%= formatCurrency(order.totalAmount, order.currency || 'NGN') %></strong>
                 </li>
             </ul>
         </div>

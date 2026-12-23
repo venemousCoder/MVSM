@@ -105,7 +105,13 @@
 
     function updateMetrics(data) {
         // Current Month Revenue
-        document.getElementById('currentMonthRev').innerText = `<%= currency %>${data.comparative.currentMonth.toFixed(2)}`;
+        const analyticsFormatter = new Intl.NumberFormat('<%= currencyConfig.locale %>', {
+            style: 'currency',
+            currency: '<%= currencyCode %>',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        document.getElementById('currentMonthRev').innerText = analyticsFormatter.format(data.comparative.currentMonth || 0);
         
         // Growth Calculation
         const current = data.comparative.currentMonth;

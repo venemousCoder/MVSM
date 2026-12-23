@@ -3,6 +3,7 @@ const Business = require('../models/Business');
 const Order = require('../models/Order');
 const Report = require('../models/Report');
 const Review = require('../models/Review');
+const { isValidCurrency, updateActiveCurrency, SUPPORTED_CURRENCIES } = require('../utils/currency');
 
 // @desc    Admin Dashboard
 // @route   GET /admin/dashboard
@@ -37,6 +38,27 @@ exports.getDashboard = async (req, res) => {
     } catch (err) {
         console.error(err);
         res.render('error/500');
+    }
+};
+
+// @desc    Update Global Currency Settings
+// @route   POST /admin/settings/currency
+exports.updateCurrencySettings = async (req, res) => {
+    try {
+        const { currency } = req.body;
+        if (!isValidCurrency(currency)) {
+            req.flash('error_msg', 'Invalid or unsupported currency selected.');
+            return res.redirect('/admin/dashboard');
+        }
+
+        await updateActiveCurrency(currency, req.user._id);
+        const selected = SUPPORTED_CURRENCIES[currency];
+        req.flash('success_msg', `Global currency updated to ${selected.name} (${selected.code}).`);
+        res.redirect('/admin/dashboard');
+    } catch (err) {
+        console.error('Error updating global currency:', err);
+        req.flash('error_msg', 'Failed to update global currency.');
+        res.redirect('/admin/dashboard');
     }
 };
 

@@ -96,7 +96,7 @@
                                     Guest
                                 <% } %>
                             </td>
-                            <td>₦<%= order.totalAmount.toFixed(2) %></td>
+                            <td><%= formatCurrency(order.totalAmount, order.currency || 'NGN') %></td>
                             <td>
                                 <% if (order.status === 'completed') { %>
                                     <span class="badge bg-success">Completed</span>

@@ -29,6 +29,7 @@ const adminGlobalStats = async (req, res, next) => {
 router.use(ensureAuthenticated, ensureAdmin, adminGlobalStats);
 
 router.get('/dashboard', adminController.getDashboard);
+router.post('/settings/currency', adminController.updateCurrencySettings);
 router.get('/users', adminController.getUsers);
 router.post('/users/bulk', adminController.bulkUserAction);
 router.post('/users/:id/status', adminController.toggleUserStatus);

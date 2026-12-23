@@ -249,6 +249,8 @@ exports.postChatComplete = async (req, res) => {
         }
 
         const totalAmount = service.price * quantity;
+        const { getActiveCurrency } = require('../utils/currency');
+        const activeCurrency = await getActiveCurrency();
 
         const newOrder = new Order({
             business: service.business,
@@ -263,6 +265,7 @@ exports.postChatComplete = async (req, res) => {
                 price: service.price
             }],
             totalAmount: totalAmount,
+            currency: activeCurrency,
             status: 'pending',
             history: [{
                 action: 'created',

@@ -34,12 +34,74 @@
         <div class="card text-white bg-warning mb-3 shadow-sm">
             <div class="card-header">Revenue</div>
             <div class="card-body">
-                <h5 class="card-title display-6"><%= currency %><%= stats.revenue.toLocaleString() %></h5>
+                <h5 class="card-title display-6"><%= formatCurrency(stats.revenue) %></h5>
                 <p class="card-text">Total Platform Volume</p>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Global Currency Configuration -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-coins me-2 text-primary"></i>Global Currency Configuration</h5>
+        <span class="badge bg-primary">Active: <%= currencyConfig.code %> (<%= currencyConfig.symbol %>)</span>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-3">
+            Select the platform-wide display currency. Changes take effect immediately without redeployment. Existing historical orders retain their original currency.
+        </p>
+        <form action="/admin/settings/currency" method="POST" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="currencySelect" class="form-label fw-semibold">Platform Currency</label>
+                <select class="form-select" id="currencySelect" name="currency" required>
+                    <% Object.values(supportedCurrencies).forEach(curr => { %>
+                        <option value="<%= curr.code %>" data-locale="<%= curr.locale %>" <%= curr.code === currencyCode ? 'selected' : '' %>>
+                            <%= curr.code %> — <%= curr.name %> (<%= curr.symbol %>)
+                        </option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Live Preview</label>
+                <div class="form-control bg-light fw-bold text-primary" id="currencyPreview">
+                    <%= formatCurrency(12500.50) %>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save me-1"></i> Save Currency
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectEl = document.getElementById('currencySelect');
+    const previewEl = document.getElementById('currencyPreview');
+    if (!selectEl || !previewEl) return;
+
+    function updatePreview() {
+        const selectedOption = selectEl.options[selectEl.selectedIndex];
+        const code = selectedOption.value;
+        const locale = selectedOption.getAttribute('data-locale') || 'en-US';
+        try {
+            previewEl.textContent = new Intl.NumberFormat(locale, {
+                style: 'currency',
+                currency: code,
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(12500.50);
+        } catch (e) {
+            previewEl.textContent = code + ' 12,500.50';
+        }
+    }
+
+    selectEl.addEventListener('change', updatePreview);
+});
+</script>
 
 <h3 class="mb-3">Recent Businesses</h3>
 <div class="table-responsive bg-white shadow-sm rounded">

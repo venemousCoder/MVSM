@@ -116,7 +116,7 @@
                                     <div class="card-body">
                                         <h6 class="card-title text-truncate mb-1" title="<%= product.name %>"><%= product.name %></h6>
                                         <div class="mb-2">
-                                            <span class="fw-bold text-primary"><%= currency %><%= product.price.toFixed(2) %></span>
+                                            <span class="fw-bold text-primary"><%= formatCurrency(product.price) %></span>
                                         </div>
                                         <div class="small text-warning mb-2">
                                             <% 

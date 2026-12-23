@@ -102,6 +102,8 @@ exports.postCheckout = async (req, res) => {
         }
 
         const paymentReference = 'MVSM_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const { getActiveCurrency } = require('../utils/currency');
+        const activeCurrency = await getActiveCurrency();
 
         // Create Orders
         const orderPromises = Object.keys(ordersByBusiness).map(async (businessId) => {
@@ -113,6 +115,7 @@ exports.postCheckout = async (req, res) => {
                 customerEmail: req.user.email,
                 items: orderData.items,
                 totalAmount: orderData.total,
+                currency: activeCurrency,
                 status: 'pending',
                 paymentMethod: paymentMethod || 'cod',
                 paymentStatus: 'pending',

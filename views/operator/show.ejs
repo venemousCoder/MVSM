@@ -40,12 +40,12 @@
                                     </small>
                                 </div>
                             </div>
-                            <span class="fw-bold"><%= currency %><%= (item.price * item.quantity).toFixed(2) %></span>
+                            <span class="fw-bold"><%= formatCurrency(item.price * item.quantity, order.currency || 'NGN') %></span>
                         </div>
                     <% }) %>
                     <div class="list-group-item d-flex justify-content-between align-items-center fw-bold bg-light">
                         <span>Total</span>
-                        <span><%= currency %><%= order.totalAmount.toFixed(2) %></span>
+                        <span><%= formatCurrency(order.totalAmount, order.currency || 'NGN') %></span>
                     </div>
                 </div>
             </div>
