@@ -54,6 +54,7 @@ router.post('/business/:id/reviews/:reviewId/report', smeController.reportReview
 router.post('/business/:id/reviews/:reviewId/status', smeController.toggleReviewStatus);
 
 // --- OPERATORS ---
+router.get('/operators', smeController.getOperatorsIndex);
 router.get('/business/:id/operators', smeController.getOperators);
 router.get('/business/:id/operators/add', smeController.getAddOperator);
 router.post('/business/:id/operators/add', smeController.postAddOperator);

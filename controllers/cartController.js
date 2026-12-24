@@ -1,6 +1,17 @@
+const mongoose = require('mongoose');
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const Service = require('../models/Service');
+const Operator = require('../models/Operator');
+const Order = require('../models/Order');
+
+function wantsJson(req) {
+    return (
+        req.xhr ||
+        req.get('X-Requested-With') === 'XMLHttpRequest' ||
+        (req.get('Accept') || '').includes('application/json')
+    );
+}
 
 // @desc    Get Cart Page
 // @route   GET /cart
@@ -8,7 +19,8 @@ exports.getCart = async (req, res) => {
     try {
         let cart = await Cart.findOne({ user: req.user._id })
             .populate('items.product')
-            .populate('items.service');
+            .populate('items.service')
+            .populate({ path: 'items.operator', populate: { path: 'user', select: 'name' } });
 
         if (!cart) {
             cart = { items: [], totalPrice: 0 };
@@ -28,24 +40,93 @@ exports.getCart = async (req, res) => {
 // @desc    Add Item to Cart
 // @route   POST /cart/add
 exports.addToCart = async (req, res) => {
+    const isJson = wantsJson(req);
+    const referer = req.get('Referer');
+    const redirectBack = referer && referer.includes('/cart') ? '/cart' : (referer || '/');
+
     try {
         const { itemId, itemType, quantity, operatorId } = req.body;
-        const qty = parseInt(quantity) || 1;
 
-        let item;
-        if (itemType === 'product') {
-            item = await Product.findById(itemId);
-        } else if (itemType === 'service') {
-            item = await Service.findById(itemId);
+        if ((itemType !== 'product' && itemType !== 'service') || !mongoose.Types.ObjectId.isValid(itemId)) {
+            const msg = 'Invalid item selected.';
+            if (isJson) return res.status(400).json({ success: false, message: msg });
+            req.flash('error_msg', msg);
+            return res.redirect(redirectBack);
         }
 
-        if (!item) {
-            req.flash('error_msg', 'Item not found');
-            return res.redirect('/');
+        const parsedQty = parseInt(quantity, 10);
+        const qty = Number.isFinite(parsedQty) && parsedQty >= 1 ? parsedQty : 1;
+
+        const cleanOperatorId =
+            itemType === 'service' && operatorId && mongoose.Types.ObjectId.isValid(operatorId)
+                ? operatorId
+                : null;
+
+        // Fetch item + cart (+ active queue & operator check for services) in parallel
+        const [item, existingCart, activeQueueOrder, validOperator] = await Promise.all([
+            itemType === 'product'
+                ? Product.findById(itemId).select('name price stock status business').lean()
+                : Service.findById(itemId).select('name price duration status business').lean(),
+            Cart.findOne({ user: req.user._id }),
+            itemType === 'service'
+                ? Order.findOne({
+                    customer: req.user._id,
+                    status: { $in: ['pending', 'processing'] },
+                    'items.service': itemId
+                })
+                    .select('_id status')
+                    .lean()
+                : Promise.resolve(null),
+            cleanOperatorId
+                ? Operator.findOne({ _id: cleanOperatorId, status: 'active' }).select('_id business').lean()
+                : Promise.resolve(null)
+        ]);
+
+        if (!item || item.status !== 'active') {
+            const msg = 'Item not found or currently unavailable.';
+            if (isJson) return res.status(404).json({ success: false, message: msg });
+            req.flash('error_msg', msg);
+            return res.redirect(redirectBack);
         }
 
-        let cart = await Cart.findOne({ user: req.user._id });
+        // Prevent duplicate service booking if customer is already in the active queue
+        if (itemType === 'service' && activeQueueOrder) {
+            const shortId = activeQueueOrder._id.toString().slice(-6).toUpperCase();
+            const msg = `You are already in the active queue for this service (Order #${shortId}).`;
+            if (isJson) {
+                return res.status(409).json({
+                    success: false,
+                    alreadyInQueue: true,
+                    orderId: activeQueueOrder._id,
+                    confirmationUrl: `/services/confirmation/${activeQueueOrder._id}`,
+                    message: msg
+                });
+            }
+            req.flash('error_msg', msg);
+            return res.redirect(redirectBack);
+        }
 
+        // Validate product stock
+        if (itemType === 'product' && item.stock <= 0) {
+            const msg = 'This product is currently out of stock.';
+            if (isJson) return res.status(400).json({ success: false, message: msg });
+            req.flash('error_msg', msg);
+            return res.redirect(redirectBack);
+        }
+
+        // Validate operator belongs to the same business if provided
+        let verifiedOperatorId = null;
+        if (cleanOperatorId) {
+            if (!validOperator || validOperator.business.toString() !== item.business.toString()) {
+                const msg = 'Selected operator is no longer available for this service.';
+                if (isJson) return res.status(400).json({ success: false, message: msg });
+                req.flash('error_msg', msg);
+                return res.redirect(redirectBack);
+            }
+            verifiedOperatorId = validOperator._id.toString();
+        }
+
+        let cart = existingCart;
         if (!cart) {
             cart = new Cart({
                 user: req.user._id,
@@ -58,49 +139,58 @@ exports.addToCart = async (req, res) => {
             if (itemType === 'product') return p.product && p.product.toString() === itemId;
             if (itemType === 'service') {
                 const sameService = p.service && p.service.toString() === itemId;
-                const sameOperator = (p.operator && p.operator.toString() === operatorId) || (!p.operator && !operatorId);
+                const sameOperator =
+                    (p.operator && p.operator.toString() === verifiedOperatorId) ||
+                    (!p.operator && !verifiedOperatorId);
                 return sameService && sameOperator;
             }
             return false;
         });
 
         if (itemIndex > -1) {
-            // Update quantity
             cart.items[itemIndex].quantity += qty;
+            cart.items[itemIndex].price = item.price;
         } else {
-            // Add new item
             const cartItem = {
                 itemType: itemType,
                 quantity: qty,
                 price: item.price,
                 name: item.name
             };
-            
+
             if (itemType === 'product') {
                 cartItem.product = itemId;
             } else {
                 cartItem.service = itemId;
-                if (operatorId) {
-                    cartItem.operator = operatorId;
+                if (verifiedOperatorId) {
+                    cartItem.operator = verifiedOperatorId;
                 }
             }
-            
+
             cart.items.push(cartItem);
         }
 
         await cart.save();
 
-        req.flash('success_msg', 'Item added to cart');
-        // Redirect back to referring page or cart
-        const referer = req.get('Referer');
-        if (referer && referer.includes('/cart')) {
-            res.redirect('/cart');
-        } else {
-             res.redirect(referer || '/');
+        const successMsg = itemType === 'service'
+            ? `${item.name} added to your cart.`
+            : 'Item added to cart';
+
+        if (isJson) {
+            return res.json({
+                success: true,
+                message: successMsg,
+                cartItemCount: cart.items.reduce((sum, i) => sum + i.quantity, 0),
+                cartUrl: '/cart'
+            });
         }
+
+        req.flash('success_msg', successMsg);
+        return res.redirect(redirectBack);
 
     } catch (err) {
         console.error(err);
+        if (isJson) return res.status(500).json({ success: false, message: 'Could not add item to cart.' });
         res.render('error/500');
     }
 };
@@ -109,22 +199,12 @@ exports.addToCart = async (req, res) => {
 // @route   POST /cart/update
 exports.updateCartItem = async (req, res) => {
     try {
-        const { itemId, quantity } = req.body; // itemId here is the _id of the item inside the cart array, OR the product/service ID. 
-        // Better to use the Cart Item _id if possible, but our view might send Product ID.
-        // Let's assume we pass the Product/Service ID for simplicity or the array index.
-        // Actually, Mongoose subdocuments have _id. Let's use the item's _id within the cart.
-        
-        // Wait, simplicity: Pass the product/service ID and type? Or just find the item in the array.
-        // Let's use the cart item's _id passed from the view.
-        
         const { cartItemId, qty } = req.body;
-        const newQty = parseInt(qty);
+        const newQty = parseInt(qty, 10);
 
-        if (newQty < 1) {
-             // If qty is 0 or less, maybe remove? Or just minimum 1. Let's enforce min 1.
-             // Users should use delete button to remove.
-             req.flash('error_msg', 'Quantity must be at least 1');
-             return res.redirect('/cart');
+        if (!Number.isFinite(newQty) || newQty < 1) {
+            req.flash('error_msg', 'Quantity must be at least 1');
+            return res.redirect('/cart');
         }
 
         const cart = await Cart.findOne({ user: req.user._id });
@@ -154,7 +234,6 @@ exports.removeFromCart = async (req, res) => {
         const cart = await Cart.findOne({ user: req.user._id });
         if (!cart) return res.redirect('/cart');
 
-        // Filter out the item
         cart.items = cart.items.filter(item => item._id.toString() !== cartItemId);
 
         await cart.save();

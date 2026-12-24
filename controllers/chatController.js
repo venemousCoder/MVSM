@@ -240,12 +240,29 @@ exports.postChatComplete = async (req, res) => {
             details = detailsParts.join('; ');
         } else {
             // Fallback to legacy summary processing
-            const summaryParts = summary.split(',');
+            const safeSummary = typeof summary === 'string' ? summary : '';
+            const summaryParts = safeSummary.split(',');
             for (let part of summaryParts) {
                 const num = parseInt(part.trim());
-                if (!isNaN(num)) quantity = num;
+                if (!isNaN(num) && num > 0) quantity = num;
             }
-            details = summary || 'Custom Request';
+            details = safeSummary || 'Custom Request';
+        }
+
+        // Prevent duplicate active queue booking for the same service
+        const existingQueueOrder = await Order.findOne({
+            customer: req.user._id,
+            status: { $in: ['pending', 'processing'] },
+            'items.service': service._id
+        }).select('_id').lean();
+
+        if (existingQueueOrder) {
+            return res.status(409).json({
+                success: false,
+                alreadyInQueue: true,
+                message: 'You are already in the active queue for this service.',
+                redirect: `/services/confirmation/${existingQueueOrder._id}`
+            });
         }
 
         const totalAmount = service.price * quantity;

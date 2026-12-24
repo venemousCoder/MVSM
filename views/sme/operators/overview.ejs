@@ -1,0 +1,130 @@
+<div class="sme-page-header">
+  <div>
+    <h1 class="sme-page-title">Operators Overview</h1>
+    <p class="sme-page-sub">Staff and service operators grouped by shop.</p>
+  </div>
+</div>
+
+<!-- Overall Operator Stats -->
+<div class="sme-stats-grid mb-4">
+  <div class="sme-stat-card">
+    <div class="sme-stat-icon sme-stat-icon-primary" aria-hidden="true"><i class="fas fa-users"></i></div>
+    <div>
+      <div class="sme-stat-label">Total Operators</div>
+      <div class="sme-stat-value"><%= stats.totalOperators %></div>
+      <div class="sme-stat-hint">Across all shops</div>
+    </div>
+  </div>
+  <div class="sme-stat-card">
+    <div class="sme-stat-icon sme-stat-icon-success" aria-hidden="true"><i class="fas fa-user-check"></i></div>
+    <div>
+      <div class="sme-stat-label">Active Now</div>
+      <div class="sme-stat-value"><%= stats.activeOperators %></div>
+      <div class="sme-stat-hint">Available for queues</div>
+    </div>
+  </div>
+  <div class="sme-stat-card">
+    <div class="sme-stat-icon sme-stat-icon-warm" aria-hidden="true"><i class="fas fa-store"></i></div>
+    <div>
+      <div class="sme-stat-label">Service Shops</div>
+      <div class="sme-stat-value"><%= stats.serviceShops %></div>
+      <div class="sme-stat-hint">Shops with operators</div>
+    </div>
+  </div>
+</div>
+
+<!-- Operators Grouped by Shop -->
+<% if (groupedOperators && groupedOperators.length > 0) { %>
+  <div class="d-flex flex-column gap-4">
+    <% groupedOperators.forEach(function(group) { %>
+      <section class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <h2 class="h5 mb-0 fw-bold"><%= group.business.name %></h2>
+            <span class="mvsm-pill"><%= group.activeCount %> active / <%= group.operators.length %> total</span>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="/sme/business/<%= group.business._id %>/operators/add" class="mvsm-btn-primary" style="min-height: 36px; padding: 0.35rem 0.9rem; font-size: 0.85rem;">
+              <i class="fas fa-plus" aria-hidden="true"></i> Add Operator
+            </a>
+            <a href="/sme/business/<%= group.business._id %>/operators" class="mvsm-btn-outline-card" style="width: auto; min-height: 36px;">
+              Manage &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          <% if (group.operators.length > 0) { %>
+            <div class="table-responsive">
+              <table class="table sme-table mb-0">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Services</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% group.operators.forEach(function(op) { %>
+                    <tr>
+                      <td class="fw-medium"><%= op.user ? op.user.name : 'Unknown' %></td>
+                      <td class="text-muted"><%= op.user ? op.user.email : 'Unknown' %></td>
+                      <td class="text-capitalize"><%= op.role %></td>
+                      <td>
+                        <% if (op.services && op.services.length > 0) { %>
+                          <div class="d-flex flex-wrap gap-1">
+                            <% op.services.forEach(function(service) { %>
+                              <span class="mvsm-pill mvsm-pill-muted"><%= service.name %></span>
+                            <% }); %>
+                          </div>
+                        <% } else { %>
+                          <span class="text-muted small">None assigned</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <span class="badge <%= op.status === 'active' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle' %> text-capitalize">
+                          <%= op.status %>
+                        </span>
+                      </td>
+                      <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                          <form action="/sme/business/<%= group.business._id %>/operators/<%= op._id %>/chat" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-primary" title="Chat with Operator">
+                              <i class="fas fa-comment" aria-hidden="true"></i>
+                            </button>
+                          </form>
+                          <a href="/sme/business/<%= group.business._id %>/operators/<%= op._id %>/edit" class="btn btn-sm btn-outline-secondary" title="Edit Operator">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
+                          </a>
+                          <form action="/sme/business/<%= group.business._id %>/operators/<%= op._id %>/delete" method="POST" onsubmit="return confirm('Remove this operator?');" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove Operator">
+                              <i class="fas fa-trash" aria-hidden="true"></i>
+                            </button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <div class="p-4 text-center text-muted small">
+              No operators assigned to <strong><%= group.business.name %></strong> yet.
+            </div>
+          <% } %>
+        </div>
+      </section>
+    <% }); %>
+  </div>
+<% } else { %>
+  <div class="mvsm-empty-state">
+    <div class="mvsm-empty-icon" aria-hidden="true"><i class="fas fa-users"></i></div>
+    <h2 class="mvsm-empty-title">No service businesses yet</h2>
+    <p class="mvsm-empty-text">Operators belong to service businesses. Create a service business to add staff operators.</p>
+    <a href="/sme/business/create" class="mvsm-btn-primary">Create Service Business</a>
+  </div>
+<% } %>

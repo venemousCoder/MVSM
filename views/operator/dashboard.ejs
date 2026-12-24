@@ -1,155 +1,216 @@
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-    <h1 class="h2">Dashboard</h1>
+<div class="sme-page-header">
+  <div>
+    <h1 class="sme-page-title">Operator Dashboard</h1>
+    <p class="sme-page-sub">
+      <%= operator.business ? operator.business.name : 'Assigned Shop' %>
+      <% if (operators && operators.length > 1) { %>
+        <span class="mvsm-pill mvsm-pill-muted ms-1">+<%= operators.length - 1 %> more</span>
+      <% } %>
+    </p>
+  </div>
+
+  <!-- Availability Toggle -->
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <form action="/operator/status" method="POST" class="d-inline">
+      <input type="hidden" name="operatorId" value="<%= operator._id %>">
+      <input type="hidden" name="status" value="<%= operator.status === 'active' ? 'inactive' : 'active' %>">
+      <button type="submit" class="<%= operator.status === 'active' ? 'mvsm-drawer-btn-outline' : 'mvsm-btn-primary' %>" style="width: auto; padding: 0.45rem 1rem;">
+        <i class="fas <%= operator.status === 'active' ? 'fa-pause-circle' : 'fa-play-circle' %> me-1" aria-hidden="true"></i>
+        <%= operator.status === 'active' ? 'Set Offline' : 'Go Available' %>
+      </button>
+    </form>
+    <a href="/operator/queue" class="mvsm-btn-primary">
+      <i class="fas fa-list-ol" aria-hidden="true"></i> Open Queue
+    </a>
+  </div>
 </div>
 
-<!-- Chat Requests Notification Area -->
-<% if (pendingChats && pendingChats.length > 0) { %>
-<div class="row">
-    <div class="col-12 mb-4">
-        <div class="card shadow-sm border-warning h-100">
-            <div class="card-header bg-warning text-dark">
-                <h6 class="m-0 font-weight-bold"><i class="fas fa-comment-dots mr-2"></i>Pending Chat Requests</h6>
-            </div>
-            <div class="card-body p-0">
-                <div class="list-group list-group-flush">
-                    <% pendingChats.forEach(function(chat) { %>
-                        <div class="list-group-item d-flex justify-content-between align-items-center">
-                            <div>
-                                <h6 class="mb-0"><%= chat.customer.name %></h6>
-                                <small class="text-muted">Order #<%= chat.order.toString().slice(-4).toUpperCase() %></small>
-                            </div>
-                            <a href="/orders/<%= chat.order %>/chat" class="btn btn-sm btn-primary">
-                                Respond <i class="fas fa-arrow-right ml-1"></i>
-                            </a>
-                        </div>
-                    <% }); %>
-                </div>
-            </div>
-        </div>
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="sme-stat-card h-100">
+      <div class="sme-stat-icon <%= operator.status === 'active' ? 'sme-stat-icon-success' : 'sme-stat-icon-warm' %>" aria-hidden="true">
+        <i class="fas fa-user-clock"></i>
+      </div>
+      <div>
+        <div class="sme-stat-label">Availability</div>
+        <div class="sme-stat-value fs-4 text-capitalize"><%= operator.status %></div>
+      </div>
     </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sme-stat-card h-100">
+      <div class="sme-stat-icon sme-stat-icon-primary" aria-hidden="true"><i class="fas fa-clipboard-list"></i></div>
+      <div>
+        <div class="sme-stat-label">Active Queue</div>
+        <div class="sme-stat-value"><%= queueCount %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sme-stat-card h-100">
+      <div class="sme-stat-icon sme-stat-icon-success" aria-hidden="true"><i class="fas fa-check-circle"></i></div>
+      <div>
+        <div class="sme-stat-label">Completed</div>
+        <div class="sme-stat-value"><%= typeof completedCount !== 'undefined' ? completedCount : 0 %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sme-stat-card h-100">
+      <div class="sme-stat-icon sme-stat-icon-warm" aria-hidden="true"><i class="fas fa-star"></i></div>
+      <div>
+        <div class="sme-stat-label">My Rating</div>
+        <div class="sme-stat-value"><%= reviewStats ? reviewStats.avgRating : '0.0' %> <small class="text-muted fs-6 fw-normal">(<%= reviewStats ? reviewStats.reviewCount : 0 %>)</small></div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<!-- Pending Customer Chat Requests -->
+<% if (pendingChats && pendingChats.length > 0) { %>
+  <div class="card mb-4 border-warning">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h2 class="h6 mb-0 fw-bold"><i class="fas fa-comment-dots me-2 text-warning" aria-hidden="true"></i>Pending Customer Chat Requests</h2>
+      <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><%= pendingChats.length %> waiting</span>
+    </div>
+    <div class="list-group list-group-flush">
+      <% pendingChats.forEach(function(chat) { %>
+        <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 p-3">
+          <div>
+            <div class="fw-semibold"><%= chat.customer ? chat.customer.name : 'Customer' %></div>
+            <small class="text-muted">Order #<%= chat.order ? chat.order.toString().slice(-6).toUpperCase() : 'N/A' %></small>
+          </div>
+          <a href="/orders/<%= chat.order %>/chat" class="mvsm-btn-primary" style="min-height: 36px; font-size: 0.85rem;">
+            Respond <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      <% }); %>
+    </div>
+  </div>
 <% } %>
 
-<div class="row">
-    <!-- Operator Status Card -->
-    <div class="col-md-4 mb-4">
-        <div class="card shadow-sm border-left-primary h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                            Status</div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">
-                            <%= operator.status.toUpperCase() %>
-                        </div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-user-clock fa-2x text-gray-300"></i>
-                    </div>
+<!-- Direct Messages from Business Owner (Internal Chats) -->
+<% if (internalChats && internalChats.length > 0) { %>
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h2 class="h6 mb-0 fw-bold"><i class="fas fa-comments me-2 text-primary" aria-hidden="true"></i>Messages from Business Owner</h2>
+      <span class="mvsm-pill"><%= internalChats.length %> active</span>
+    </div>
+    <div class="list-group list-group-flush">
+      <% internalChats.forEach(function(chat) { %>
+        <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 p-3">
+          <div>
+            <div class="fw-semibold"><%= chat.customer ? chat.customer.name : 'Business Owner' %></div>
+            <small class="text-muted"><%= chat.business ? chat.business.name : '' %> &bull; Direct Message</small>
+          </div>
+          <a href="/operator/chat/<%= chat._id %>" class="mvsm-btn-outline-card" style="width: auto; min-height: 36px;">
+            Open Chat <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+<% } %>
+
+<div class="row g-4">
+  <!-- Assigned Services (Grouped by Shop) -->
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Assigned Services</div>
+      <div class="card-body">
+        <% const profilesList = (typeof operators !== 'undefined' && operators.length > 0) ? operators : [operator]; %>
+        <% profilesList.forEach(function(opProfile, idx) { %>
+          <div class="<%= idx > 0 ? 'mt-3 pt-3 border-top' : '' %>">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong class="small text-muted text-uppercase"><%= opProfile.business ? opProfile.business.name : 'Shop' %></strong>
+              <span class="badge <%= opProfile.status === 'active' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border' %> text-capitalize"><%= opProfile.status %></span>
+            </div>
+            <% if (opProfile.services && opProfile.services.length > 0) { %>
+              <ul class="list-group list-group-flush border rounded">
+                <% opProfile.services.forEach(function(service) { %>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span class="fw-medium"><%= service.name %></span>
+                    <span class="mvsm-pill"><%= service.duration ? service.duration + ' mins' : 'Standard' %></span>
+                  </li>
+                <% }); %>
+              </ul>
+            <% } else { %>
+              <p class="text-muted small mb-0">No specific services assigned yet.</p>
+            <% } %>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Customer Reviews -->
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Recent Customer Reviews</div>
+      <div class="card-body p-0">
+        <% if (typeof operatorReviews !== 'undefined' && operatorReviews.length > 0) { %>
+          <div class="list-group list-group-flush">
+            <% operatorReviews.forEach(function(review) { %>
+              <div class="list-group-item p-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="text-warning small">
+                    <% for (let i = 0; i < 5; i++) { %>
+                      <i class="<%= i < review.rating ? 'fas' : 'far' %> fa-star" aria-hidden="true"></i>
+                    <% } %>
+                  </span>
+                  <small class="text-muted"><%= new Date(review.createdAt).toLocaleDateString() %></small>
                 </div>
-            </div>
-        </div>
+                <p class="small mb-1"><%= review.comment %></p>
+                <small class="text-muted">
+                  By <strong><%= review.user ? review.user.name : 'Customer' %></strong>
+                  <% if (review.business) { %> &bull; <%= review.business.name %><% } %>
+                </small>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <div class="p-4 text-center text-muted small">No customer reviews yet.</div>
+        <% } %>
+      </div>
     </div>
+  </div>
 
-    <!-- Business Info -->
-    <div class="col-md-4 mb-4">
-        <div class="card shadow-sm border-left-success h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                            Employer</div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">
-                            <%= operator.business.name %>
-                        </div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-building fa-2x text-gray-300"></i>
-                    </div>
+  <!-- Recent Business Activity -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold">Recent Business Activity</div>
+      <div class="card-body p-0">
+        <% if (recentActivities && recentActivities.length > 0) { %>
+          <ul class="list-group list-group-flush">
+            <% recentActivities.forEach(function(activity) { %>
+              <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 p-3">
+                <div>
+                  <div class="fw-medium small"><%= activity.details || activity.action %></div>
+                  <% if (activity.business) { %>
+                    <small class="text-muted"><%= activity.business.name %></small>
+                  <% } %>
                 </div>
-            </div>
-        </div>
+                <small class="text-muted"><%= new Date(activity.createdAt).toLocaleDateString() %></small>
+              </li>
+            <% }); %>
+          </ul>
+        <% } else { %>
+          <div class="p-4 text-center text-muted small">No recent activity.</div>
+        <% } %>
+      </div>
     </div>
-
-    <!-- Tasks/Orders Count (Mock) -->
-    <div class="col-md-4 mb-4">
-        <div class="card shadow-sm border-left-info h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                            Queue</div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800"><%= queueCount %></div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <!-- Assigned Services -->
-    <div class="col-lg-6 mb-4">
-        <div class="card shadow-sm mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Assigned Services</h6>
-            </div>
-            <div class="card-body">
-                <% if (operator.services && operator.services.length > 0) { %>
-                    <ul class="list-group">
-                        <% operator.services.forEach(function(service) { %>
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <%= service.name %>
-                                <span class="badge bg-primary rounded-pill"><%= service.duration || 'N/A' %></span>
-                            </li>
-                        <% }); %>
-                    </ul>
-                <% } else { %>
-                    <p class="text-muted">No specific services assigned.</p>
-                <% } %>
-            </div>
-        </div>
-    </div>
-
-    <!-- Recent Business Activity -->
-    <div class="col-lg-6 mb-4">
-        <div class="card shadow-sm mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Recent Business Activity</h6>
-            </div>
-            <div class="card-body">
-                <% if (recentActivities && recentActivities.length > 0) { %>
-                    <ul class="list-group list-group-flush">
-                        <% recentActivities.forEach(function(activity) { %>
-                            <li class="list-group-item">
-                                <small class="text-muted"><%= new Date(activity.createdAt).toLocaleDateString() %></small>
-                                <p class="mb-0"><%= activity.details %></p>
-                            </li>
-                        <% }); %>
-                    </ul>
-                <% } else { %>
-                    <p class="text-muted">No recent activity.</p>
-                <% } %>
-            </div>
-        </div>
-    </div>
+  </div>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-    const socket = io();
-    const operatorId = '<%= operator._id %>';
-    
-    // Join operator specific room
-    socket.emit('join_room', 'operator_' + operatorId);
-    
-    socket.on('new_chat_request', function(data) {
-        // Simple notification
-        if(confirm('New Chat Request from ' + data.customerName + '. Reload to see?')) {
-            location.reload();
-        }
-    });
+  const socket = io();
+  const operatorId = '<%= operator._id %>';
+  socket.emit('join_room', 'operator_' + operatorId);
+  socket.on('new_chat_request', function(data) {
+    if (confirm('New Chat Request from ' + data.customerName + '. Reload to see?')) {
+      location.reload();
+    }
+  });
 </script>

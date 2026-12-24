@@ -47,11 +47,37 @@
 
             <p class="lead text-muted fs-6 mb-4"><%= service.description %></p>
 
+            <% if (typeof activeQueueInfo !== 'undefined' && activeQueueInfo) { %>
+                <div class="alert alert-warning border mb-4" role="status">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-bold text-dark">
+                                <i class="fas fa-hourglass-half me-2 text-warning" aria-hidden="true"></i>
+                                You're already on the queue (#<%= activeQueueInfo.position %>)
+                            </div>
+                            <div class="small text-muted mt-1">
+                                Order #<%= activeQueueInfo.shortId %> &bull;
+                                Status: <strong class="text-capitalize"><%= activeQueueInfo.status %></strong> &bull;
+                                Operator: <strong><%= activeQueueInfo.operatorName %></strong>
+                                <% if (activeQueueInfo.estWait > 0) { %>
+                                    &bull; Est. wait: ~<%= activeQueueInfo.estWait %> mins
+                                <% } %>
+                            </div>
+                        </div>
+                        <a href="/services/confirmation/<%= activeQueueInfo.orderId %>" class="btn btn-primary btn-sm">
+                            View Queue Status
+                        </a>
+                    </div>
+                </div>
+            <% } %>
+
+            <div id="serviceCartFeedback" class="d-none mb-3" role="status" aria-live="polite"></div>
+
             <div class="card bg-light border-0 mb-4">
                 <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
                     <span><i class="fas fa-users me-2"></i>Choose Your Operator</span>
                     <% if(operators && operators.length > 0) { %>
-                        <span class="badge bg-success text-uppercase" style="font-size: 0.7rem;">Filter: Available Now ▼</span>
+                        <span class="badge bg-success text-uppercase" style="font-size: 0.7rem;"><%= operators.length %> Available</span>
                     <% } %>
                 </div>
                 <div class="card-body p-0">
@@ -77,8 +103,6 @@
                                             </div>
                                         </div>
 
-                                        <!-- Modal was here -->
-                                        
                                         <div class="d-flex justify-content-between align-items-center mb-3">
                                             <div class="small text-muted">
                                                 <i class="fas fa-list-ol me-1"></i> Queue: <%= op.queueLength %> customers
@@ -92,10 +116,23 @@
                                             </div>
                                         </div>
 
-                                        <form action="/services/<%= service._id %>/chat" method="GET">
-                                            <input type="hidden" name="operatorId" value="<%= op._id %>">
-                                            <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-bold mb-2">Select This Operator</button>
-                                        </form>
+                                        <div class="d-flex gap-2 mb-2">
+                                            <form action="/services/<%= service._id %>/chat" method="GET" class="flex-grow-1">
+                                                <input type="hidden" name="operatorId" value="<%= op._id %>">
+                                                <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold" <%= activeQueueInfo ? 'disabled title="You are already in the queue"' : '' %>>
+                                                    Book Now
+                                                </button>
+                                            </form>
+                                            <form action="/cart/add" method="POST" class="flex-grow-1 js-service-cart-form">
+                                                <input type="hidden" name="itemId" value="<%= service._id %>">
+                                                <input type="hidden" name="itemType" value="service">
+                                                <input type="hidden" name="operatorId" value="<%= op._id %>">
+                                                <input type="hidden" name="quantity" value="1">
+                                                <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-bold" <%= activeQueueInfo ? 'disabled' : '' %>>
+                                                    <i class="fas fa-cart-plus me-1" aria-hidden="true"></i>Add to Cart
+                                                </button>
+                                            </form>
+                                        </div>
                                         <form action="/reports/submit" method="POST">
                                             <input type="hidden" name="targetType" value="Operator">
                                             <input type="hidden" name="targetId" value="<%= op._id %>">
@@ -109,9 +146,19 @@
                         <% } else { %>
                             <div class="p-3 text-center">
                                 <p class="text-muted small mb-3">No specific operators available for selection. We will assign the best available one for you.</p>
-                                <form action="/services/<%= service._id %>/chat" method="GET">
-                                    <button type="submit" class="btn btn-success w-100 fw-bold">Book (Auto-Assign)</button>
-                                </form>
+                                <div class="d-flex gap-2">
+                                    <form action="/services/<%= service._id %>/chat" method="GET" class="flex-grow-1">
+                                        <button type="submit" class="btn btn-primary w-100 fw-bold" <%= activeQueueInfo ? 'disabled' : '' %>>Book (Auto-Assign)</button>
+                                    </form>
+                                    <form action="/cart/add" method="POST" class="flex-grow-1 js-service-cart-form">
+                                        <input type="hidden" name="itemId" value="<%= service._id %>">
+                                        <input type="hidden" name="itemType" value="service">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn btn-outline-primary w-100 fw-bold" <%= activeQueueInfo ? 'disabled' : '' %>>
+                                            <i class="fas fa-cart-plus me-1" aria-hidden="true"></i>Add to Cart
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         <% } %>
                     <% } else { %>
@@ -281,6 +328,76 @@
         </div>
     <% }) %>
 <% } %>
+
+<script>
+  (function () {
+    const forms = document.querySelectorAll('.js-service-cart-form');
+    const feedback = document.getElementById('serviceCartFeedback');
+    if (!forms.length || !feedback) return;
+
+    function showFeedback(type, html) {
+      feedback.className = `alert alert-${type} border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3`;
+      feedback.innerHTML = html;
+    }
+
+    forms.forEach(function (form) {
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const originalHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1" aria-hidden="true"></i>Adding...';
+        }
+
+        try {
+          const payload = new URLSearchParams(new FormData(form));
+          const res = await fetch(form.action, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+              'X-Requested-With': 'XMLHttpRequest',
+              'Accept': 'application/json'
+            },
+            body: payload.toString()
+          });
+          const data = await res.json();
+
+          if (res.ok && data.success) {
+            showFeedback(
+              'success',
+              `<span><i class="fas fa-check-circle me-2" aria-hidden="true"></i>${data.message}</span>
+               <a href="${data.cartUrl || '/cart'}" class="btn btn-primary btn-sm">View Cart</a>`
+            );
+            if (btn) {
+              btn.innerHTML = '<i class="fas fa-check me-1" aria-hidden="true"></i>Added';
+              btn.disabled = false;
+            }
+          } else if (data.alreadyInQueue) {
+            showFeedback(
+              'warning',
+              `<span><i class="fas fa-hourglass-half me-2" aria-hidden="true"></i>${data.message}</span>
+               <a href="${data.confirmationUrl || '/orders'}" class="btn btn-primary btn-sm">View Queue Status</a>`
+            );
+            forms.forEach(function (f) {
+              const b = f.querySelector('button[type="submit"]');
+              if (b) b.disabled = true;
+            });
+          } else {
+            showFeedback('danger', `<span>${data.message || 'Could not add service to cart.'}</span>`);
+            if (btn) {
+              btn.innerHTML = originalHtml;
+              btn.disabled = false;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+          form.submit(); // Fallback to standard POST
+        }
+      });
+    });
+  })();
+</script>
 
 <style>
 .service-card:hover {

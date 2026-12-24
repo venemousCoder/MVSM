@@ -10,6 +10,7 @@ router.use(ensureRole('operator'));
 
 // Dashboard
 router.get('/dashboard', operatorController.getDashboard);
+router.post('/status', operatorController.toggleStatus);
 
 // Queue Management
 router.get('/queue', operatorController.getQueue);

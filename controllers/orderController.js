@@ -77,8 +77,13 @@ exports.postCheckout = async (req, res) => {
             if (!ordersByBusiness[businessId]) {
                 ordersByBusiness[businessId] = {
                     items: [],
-                    total: 0
+                    total: 0,
+                    operator: null
                 };
+            }
+
+            if (item.itemType === 'service' && item.operator && !ordersByBusiness[businessId].operator) {
+                ordersByBusiness[businessId].operator = item.operator;
             }
 
             ordersByBusiness[businessId].items.push({
@@ -113,6 +118,7 @@ exports.postCheckout = async (req, res) => {
                 customer: req.user._id,
                 customerName: req.user.name,
                 customerEmail: req.user.email,
+                operator: orderData.operator || undefined,
                 items: orderData.items,
                 totalAmount: orderData.total,
                 currency: activeCurrency,

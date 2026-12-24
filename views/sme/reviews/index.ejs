@@ -1,148 +1,168 @@
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-    <h1 class="h2">Reviews: <%= business.name %></h1>
+<div class="sme-page-header">
+  <div>
+    <h1 class="sme-page-title">Reviews: <%= business.name %></h1>
+    <p class="sme-page-sub">Respond to customer feedback, toggle review visibility, or flag inappropriate content.</p>
+  </div>
 </div>
 
 <!-- Stats -->
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card text-white bg-info mb-3">
-            <div class="card-body text-center">
-                <h3 class="card-title"><%= stats.avgRating %> <i class="fas fa-star text-warning"></i></h3>
-                <p class="card-text">Average Rating</p>
-            </div>
-        </div>
+<div class="sme-stats-grid mb-4">
+  <div class="sme-stat-card">
+    <div class="sme-stat-icon sme-stat-icon-warm" aria-hidden="true"><i class="fas fa-star"></i></div>
+    <div>
+      <div class="sme-stat-label">Average Rating</div>
+      <div class="sme-stat-value"><%= stats.avgRating %> <small class="text-muted fs-6 fw-normal">/ 5.0</small></div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-white bg-secondary mb-3">
-            <div class="card-body text-center">
-                <h3 class="card-title"><%= stats.totalReviews %></h3>
-                <p class="card-text">Total Reviews</p>
-            </div>
-        </div>
+  </div>
+  <div class="sme-stat-card">
+    <div class="sme-stat-icon sme-stat-icon-primary" aria-hidden="true"><i class="fas fa-comments"></i></div>
+    <div>
+      <div class="sme-stat-label">Total Reviews</div>
+      <div class="sme-stat-value"><%= stats.totalReviews %></div>
     </div>
+  </div>
+  <div class="sme-stat-card">
+    <div class="sme-stat-icon sme-stat-icon-success" aria-hidden="true"><i class="fas fa-store"></i></div>
+    <div>
+      <div class="sme-stat-label">Shop</div>
+      <div class="sme-stat-value fs-5 text-truncate"><%= business.name %></div>
+    </div>
+  </div>
 </div>
 
-<div class="row">
-    <div class="col-12">
-        <% if (reviews.length > 0) { %>
-            <% reviews.forEach(function(review) { %>
-                <div class="card mb-3 <%= review.isReported ? 'border-danger' : '' %>">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <div>
-                            <strong><%= review.user ? review.user.name : 'Unknown User' %></strong>
-                            <span class="text-muted mx-2">on</span>
-                            <% if (review.targetType === 'product' && review.product) { %>
-                                <span class="badge bg-primary">Product: <%= review.product.name %></span>
-                            <% } else if (review.targetType === 'service' && review.service) { %>
-                                <span class="badge bg-info">Service: <%= review.service.name %></span>
-                            <% } else { %>
-                                <span class="badge bg-secondary">Unknown Item</span>
-                            <% } %>
-                        </div>
-                        <small class="text-muted"><%= new Date(review.createdAt).toLocaleDateString() %></small>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-2">
-                            <% for(let i=1; i<=5; i++) { %>
-                                <i class="fas fa-star <%= i <= review.rating ? 'text-warning' : 'text-muted' %>"></i>
-                            <% } %>
-                        </div>
-                        <p class="card-text"><%= review.comment %></p>
-                        
-                        <% if (review.reply) { %>
-                            <div class="alert alert-light border">
-                                <strong>Your Reply:</strong>
-                                <p class="mb-0"><%= review.reply %></p>
-                            </div>
-                        <% } else { %>
-                            <button class="btn btn-sm btn-outline-primary mb-2" onclick="toggleReplyForm('<%= review._id %>')">Reply</button>
-                            <div id="reply-form-<%= review._id %>" class="d-none">
-                                <div class="input-group">
-                                    <input type="text" id="reply-input-<%= review._id %>" class="form-control" placeholder="Write a response...">
-                                    <button class="btn btn-primary" onclick="submitReply('<%= review._id %>')">Send</button>
-                                </div>
-                            </div>
-                        <% } %>
-                    </div>
-                    <div class="card-footer text-muted d-flex justify-content-end">
-                        <button class="btn btn-sm btn-outline-warning me-2" onclick="reportReview('<%= review._id %>')" <%= review.isReported ? 'disabled' : '' %>>
-                            <i class="fas fa-flag"></i> <%= review.isReported ? 'Reported' : 'Report' %>
-                        </button>
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" id="statusSwitch-<%= review._id %>" 
-                                <%= review.status === 'active' ? 'checked' : '' %> 
-                                onchange="toggleStatus('<%= review._id %>', this.checked)">
-                            <label class="form-check-label" for="statusSwitch-<%= review._id %>">Visible</label>
-                        </div>
-                    </div>
-                </div>
-            <% }); %>
-        <% } else { %>
-            <p class="text-center text-muted">No reviews found.</p>
-        <% } %>
-    </div>
-</div>
+<% if (reviews.length > 0) { %>
+  <div class="d-flex flex-column gap-3">
+    <% reviews.forEach(function(review) { %>
+      <article class="card <%= review.isReported ? 'border-danger' : '' %>">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <strong><%= review.user ? review.user.name : 'Anonymous' %></strong>
+            <span class="text-muted small">on</span>
+            <% if (review.targetType === 'product' && review.product) { %>
+              <span class="mvsm-pill">Product: <%= review.product.name %></span>
+            <% } else if (review.targetType === 'service' && review.service) { %>
+              <span class="mvsm-pill">Service: <%= review.service.name %></span>
+            <% } else if (review.targetType === 'operator' && review.operator && review.operator.user) { %>
+              <span class="mvsm-pill mvsm-pill-muted">Operator: <%= review.operator.user.name %></span>
+            <% } else { %>
+              <span class="mvsm-pill mvsm-pill-muted text-capitalize"><%= review.targetType || 'General' %></span>
+            <% } %>
+          </div>
+          <small class="text-muted"><%= new Date(review.createdAt).toLocaleDateString() %></small>
+        </div>
+
+        <div class="card-body">
+          <div class="mb-2 text-warning" aria-label="<%= review.rating %> out of 5 stars">
+            <% for (let i = 1; i <= 5; i++) { %>
+              <i class="<%= i <= review.rating ? 'fas' : 'far' %> fa-star" aria-hidden="true"></i>
+            <% } %>
+          </div>
+          <p class="card-text mb-3"><%= review.comment %></p>
+
+          <% if (review.reply) { %>
+            <div class="p-3 rounded border" style="background-color: #FAF9F6;">
+              <strong class="text-primary small d-block mb-1">Your Reply</strong>
+              <p class="mb-0 small text-muted"><%= review.reply %></p>
+            </div>
+          <% } else { %>
+            <button type="button" class="btn btn-sm btn-outline-primary mb-2" onclick="toggleReplyForm('<%= review._id %>')">
+              <i class="fas fa-reply me-1" aria-hidden="true"></i>Reply
+            </button>
+            <div id="reply-form-<%= review._id %>" class="d-none mt-2">
+              <div class="input-group">
+                <input type="text" id="reply-input-<%= review._id %>" class="form-control" placeholder="Write a response...">
+                <button type="button" class="btn btn-primary" onclick="submitReply('<%= review._id %>')">Send</button>
+              </div>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-end align-items-center gap-3">
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="reportReview('<%= review._id %>')" <%= review.isReported ? 'disabled' : '' %>>
+            <i class="fas fa-flag me-1" aria-hidden="true"></i><%= review.isReported ? 'Reported' : 'Report' %>
+          </button>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="statusSwitch-<%= review._id %>"
+              <%= review.status === 'active' ? 'checked' : '' %>
+              onchange="toggleStatus('<%= review._id %>', this.checked)">
+            <label class="form-check-label small" for="statusSwitch-<%= review._id %>">Visible</label>
+          </div>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+<% } else { %>
+  <div class="mvsm-empty-state">
+    <div class="mvsm-empty-icon" aria-hidden="true"><i class="fas fa-star"></i></div>
+    <h2 class="mvsm-empty-title">No reviews for <%= business.name %> yet</h2>
+    <p class="mvsm-empty-text">When customers review completed orders from this shop, they will appear here.</p>
+  </div>
+<% } %>
 
 <script>
-    const businessId = '<%= business._id %>';
+  const businessId = '<%= business._id %>';
 
-    function toggleReplyForm(id) {
-        const form = document.getElementById(`reply-form-${id}`);
-        form.classList.toggle('d-none');
+  function toggleReplyForm(id) {
+    const form = document.getElementById(`reply-form-${id}`);
+    if (form) form.classList.toggle('d-none');
+  }
+
+  async function submitReply(reviewId) {
+    const input = document.getElementById(`reply-input-${reviewId}`);
+    const reply = input ? input.value.trim() : '';
+    if (!reply) return alert('Please write a reply');
+
+    try {
+      const res = await fetch(`/sme/business/${businessId}/reviews/${reviewId}/reply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reply })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        location.reload();
+      } else {
+        alert(data.error || 'Error replying to review');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error submitting reply');
     }
+  }
 
-    async function submitReply(reviewId) {
-        const input = document.getElementById(`reply-input-${reviewId}`);
-        const reply = input.value;
-        if (!reply) return alert('Please write a reply');
-
-        try {
-            const res = await fetch(`/sme/business/${businessId}/reviews/${reviewId}/reply`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ reply })
-            });
-            const data = await res.json();
-            if (data.success) {
-                location.reload();
-            } else {
-                alert('Error replying');
-            }
-        } catch (err) {
-            console.error(err);
-            alert('Error');
-        }
+  async function reportReview(reviewId) {
+    if (!confirm('Report this review as inappropriate?')) return;
+    try {
+      const res = await fetch(`/sme/business/${businessId}/reviews/${reviewId}/report`, {
+        method: 'POST'
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        location.reload();
+      } else {
+        alert(data.error || 'Could not report review');
+      }
+    } catch (err) {
+      console.error(err);
     }
+  }
 
-    async function reportReview(reviewId) {
-        if(!confirm('Report this review as inappropriate?')) return;
-
-        try {
-            const res = await fetch(`/sme/business/${businessId}/reviews/${reviewId}/report`, {
-                method: 'POST'
-            });
-            const data = await res.json();
-            if (data.success) {
-                location.reload();
-            }
-        } catch (err) {
-            console.error(err);
-        }
+  async function toggleStatus(reviewId, isActive) {
+    const status = isActive ? 'active' : 'hidden';
+    try {
+      const res = await fetch(`/sme/business/${businessId}/reviews/${reviewId}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to update visibility');
+      }
+    } catch (err) {
+      console.error(err);
+      document.getElementById(`statusSwitch-${reviewId}`).checked = !isActive;
+      alert('Could not update review visibility.');
     }
-
-    async function toggleStatus(reviewId, isActive) {
-        const status = isActive ? 'active' : 'hidden';
-        try {
-            await fetch(`/sme/business/${businessId}/reviews/${reviewId}/status`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status })
-            });
-            // Optional: show toast/notification
-        } catch (err) {
-            console.error(err);
-            // Revert checkbox if error
-            document.getElementById(`statusSwitch-${reviewId}`).checked = !isActive;
-        }
-    }
+  }
 </script>

@@ -6,6 +6,7 @@ const Service = require('../models/Service');
 const Activity = require('../models/Activity');
 const Order = require('../models/Order');
 const Review = require('../models/Review');
+const Report = require('../models/Report');
 const Chat = require('../models/Chat');
 const Notification = require('../models/Notification'); // Used directly? Or via controller?
 // Better to use controller helper if we want consistency, but importing model is fine if we just create.
@@ -1549,41 +1550,66 @@ exports.getBusinessAnalyticsData = async (req, res) => {
 
 exports.getReviewsIndex = async (req, res) => {
     try {
-        const businesses = await Business.find({ owner: req.user._id });
+        const businesses = await Business.find({ owner: req.user._id }).sort({ name: 1 }).lean();
         if (businesses.length === 0) {
-             req.flash('error_msg', 'Create a business first');
+            req.flash('error_msg', 'Create a business first');
             return res.redirect('/sme/business/create');
         }
-        
+
         const businessIds = businesses.map(b => b._id);
 
-        // Fetch all reviews for these businesses
+        // Fetch reviews across all owner's shops with full target details
         const reviews = await Review.find({ business: { $in: businessIds } })
-            .populate('business', 'name') // Populate business name
+            .populate('business', 'name type category')
             .populate('user', 'name')
+            .populate('product', 'name')
+            .populate('service', 'name')
+            .populate({ path: 'operator', populate: { path: 'user', select: 'name' } })
             .sort({ createdAt: -1 })
-            .limit(20); // Show recent 20 reviews
+            .lean();
 
-        // Stats
-        const statsData = await Review.aggregate([
-            { $match: { business: { $in: businessIds } } },
-            {
-                $group: {
-                    _id: null,
-                    avgRating: { $avg: "$rating" },
-                    totalReviews: { $sum: 1 }
-                }
-            }
-        ]);
+        // Group reviews by shop
+        const groupMap = new Map();
+        for (const biz of businesses) {
+            groupMap.set(biz._id.toString(), {
+                business: biz,
+                reviews: [],
+                totalReviews: 0,
+                ratingSum: 0,
+                avgRating: '0.0'
+            });
+        }
 
-        const avgRating = statsData[0] ? statsData[0].avgRating.toFixed(1) : 0;
-        const totalReviews = statsData[0] ? statsData[0].totalReviews : 0;
-        
-        res.render('sme/reviews/overview', { // New view
+        let totalRatingSum = 0;
+        let totalReviews = 0;
+
+        for (const review of reviews) {
+            if (!review.business) continue;
+            const bizId = review.business._id.toString();
+            const group = groupMap.get(bizId);
+            if (!group) continue;
+            group.reviews.push(review);
+            group.totalReviews += 1;
+            group.ratingSum += review.rating;
+            totalReviews += 1;
+            totalRatingSum += review.rating;
+        }
+
+        const groupedReviews = Array.from(groupMap.values()).map(g => ({
+            business: g.business,
+            reviews: g.reviews,
+            totalReviews: g.totalReviews,
+            avgRating: g.totalReviews > 0 ? (g.ratingSum / g.totalReviews).toFixed(1) : '0.0'
+        }));
+
+        const avgRating = totalReviews > 0 ? (totalRatingSum / totalReviews).toFixed(1) : '0.0';
+
+        res.render('sme/reviews/overview', {
             title: 'Reviews Overview',
             user: req.user,
             businesses,
             reviews,
+            groupedReviews,
             stats: { avgRating, totalReviews },
             layout: 'layouts/sme'
         });
@@ -1604,13 +1630,13 @@ exports.getBusinessReviews = async (req, res) => {
             .populate('user', 'name email')
             .populate('product', 'name')
             .populate('service', 'name')
+            .populate({ path: 'operator', populate: { path: 'user', select: 'name' } })
             .sort({ createdAt: -1 });
 
-        // Simple stats
         const totalReviews = reviews.length;
-        const avgRating = totalReviews > 0 
-            ? (reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews).toFixed(1) 
-            : 0;
+        const avgRating = totalReviews > 0
+            ? (reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews).toFixed(1)
+            : '0.0';
 
         res.render('sme/reviews/index', {
             title: 'Reviews',
@@ -1628,27 +1654,35 @@ exports.getBusinessReviews = async (req, res) => {
 
 exports.replyToReview = async (req, res) => {
     try {
-        const { reply } = req.body;
+        const reply = typeof req.body.reply === 'string' ? req.body.reply.trim() : '';
+        if (!reply) {
+            return res.status(400).json({ error: 'Reply cannot be empty' });
+        }
+
         const review = await Review.findById(req.params.reviewId);
-        // Verify ownership via business (extra safety)
         const business = await Business.findById(req.params.id);
-        
-        if(!review || !business || business.owner.toString() !== req.user._id.toString()) {
+
+        if (
+            !review ||
+            !business ||
+            business.owner.toString() !== req.user._id.toString() ||
+            review.business.toString() !== business._id.toString()
+        ) {
             return res.status(403).json({ error: 'Unauthorized' });
         }
 
         review.reply = reply;
         await review.save();
 
-         await Activity.create({
+        await Activity.create({
             user: req.user._id,
             business: business._id,
             action: 'Review Reply',
-            details: `Replied to review by user ${review.user}`,
-            status: 'completed'
+            details: `Replied to review #${review._id.toString().slice(-6).toUpperCase()}`,
+            status: 'success'
         });
 
-        res.json({ success: true });
+        res.json({ success: true, reply: review.reply });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Server Error' });
@@ -1659,13 +1693,33 @@ exports.reportReview = async (req, res) => {
     try {
         const review = await Review.findById(req.params.reviewId);
         const business = await Business.findById(req.params.id);
-        
-        if(!review || !business || business.owner.toString() !== req.user._id.toString()) {
+
+        if (
+            !review ||
+            !business ||
+            business.owner.toString() !== req.user._id.toString() ||
+            review.business.toString() !== business._id.toString()
+        ) {
             return res.status(403).json({ error: 'Unauthorized' });
         }
 
         review.isReported = true;
         await review.save();
+
+        const existingReport = await Report.findOne({
+            targetId: review._id,
+            targetType: 'Review',
+            status: 'pending'
+        });
+        if (!existingReport) {
+            await Report.create({
+                reporter: req.user._id,
+                targetId: review._id,
+                targetType: 'Review',
+                reason: 'Flagged by business owner as inappropriate',
+                status: 'pending'
+            });
+        }
 
         res.json({ success: true, message: 'Review reported' });
     } catch (err) {
@@ -1676,18 +1730,99 @@ exports.reportReview = async (req, res) => {
 
 exports.toggleReviewStatus = async (req, res) => {
     try {
-        const { status } = req.body; // 'active' or 'hidden'
+        const { status } = req.body;
+        if (status !== 'active' && status !== 'hidden') {
+            return res.status(400).json({ error: 'Invalid status' });
+        }
+
         const review = await Review.findById(req.params.reviewId);
         const business = await Business.findById(req.params.id);
-        
-        if(!review || !business || business.owner.toString() !== req.user._id.toString()) {
+
+        if (
+            !review ||
+            !business ||
+            business.owner.toString() !== req.user._id.toString() ||
+            review.business.toString() !== business._id.toString()
+        ) {
             return res.status(403).json({ error: 'Unauthorized' });
         }
 
-        res.json({ success: true });
+        review.status = status;
+        await review.save();
+
+        res.json({ success: true, status: review.status });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Server Error' });
+    }
+};
+
+// --- OPERATORS OVERVIEW (GROUPED BY SHOP) ---
+
+exports.getOperatorsIndex = async (req, res) => {
+    try {
+        const businesses = await Business.find({ owner: req.user._id }).sort({ name: 1 }).lean();
+        if (businesses.length === 0) {
+            req.flash('error_msg', 'Create a business first');
+            return res.redirect('/sme/business/create');
+        }
+
+        const businessIds = businesses.map(b => b._id);
+        const operators = await Operator.find({ business: { $in: businessIds } })
+            .populate('user', 'name email')
+            .populate('services', 'name')
+            .sort({ joinedAt: -1 })
+            .lean();
+
+        const groupMap = new Map();
+        for (const biz of businesses) {
+            // Include service businesses (and any retail business that happens to have operators)
+            if (biz.type === 'service') {
+                groupMap.set(biz._id.toString(), {
+                    business: biz,
+                    operators: [],
+                    activeCount: 0
+                });
+            }
+        }
+
+        let totalOperators = 0;
+        let activeOperators = 0;
+
+        for (const op of operators) {
+            if (!op.business) continue;
+            const bizId = op.business.toString();
+            if (!groupMap.has(bizId)) {
+                const biz = businesses.find(b => b._id.toString() === bizId);
+                if (!biz) continue;
+                groupMap.set(bizId, { business: biz, operators: [], activeCount: 0 });
+            }
+            const group = groupMap.get(bizId);
+            group.operators.push(op);
+            totalOperators += 1;
+            if (op.status === 'active') {
+                group.activeCount += 1;
+                activeOperators += 1;
+            }
+        }
+
+        const groupedOperators = Array.from(groupMap.values());
+
+        res.render('sme/operators/overview', {
+            title: 'Operators Overview',
+            user: req.user,
+            businesses,
+            groupedOperators,
+            stats: {
+                totalOperators,
+                activeOperators,
+                serviceShops: groupedOperators.length
+            },
+            layout: 'layouts/sme'
+        });
+    } catch (err) {
+        console.error(err);
+        res.render('error/500');
     }
 };
 

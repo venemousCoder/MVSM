@@ -204,6 +204,12 @@ exports.postReview = async (req, res) => {
                 }
 
                 if (reviewData && reviewData.rating) {
+                    const parsedRating = parseInt(reviewData.rating, 10);
+                    if (!Number.isFinite(parsedRating) || parsedRating < 1 || parsedRating > 5) continue;
+                    const safeComment = typeof reviewData.comment === 'string' && reviewData.comment.trim()
+                        ? reviewData.comment.trim()
+                        : 'Rated without additional comment.';
+
                     const existingReview = await Review.findOne({
                         user: req.user._id,
                         targetType: targetType,
@@ -211,8 +217,8 @@ exports.postReview = async (req, res) => {
                     });
 
                     if (existingReview) {
-                        existingReview.rating = parseInt(reviewData.rating);
-                        existingReview.comment = reviewData.comment || '';
+                        existingReview.rating = parsedRating;
+                        existingReview.comment = safeComment;
                         existingReview.order = order._id; // Update to latest order
                         existingReview.createdAt = Date.now();
                         await existingReview.save();
@@ -223,8 +229,8 @@ exports.postReview = async (req, res) => {
                             order: order._id,
                             targetType: targetType,
                             [targetType]: targetId, // Dynamic key: product or service
-                            rating: parseInt(reviewData.rating),
-                            comment: reviewData.comment || '',
+                            rating: parsedRating,
+                            comment: safeComment,
                             status: 'active'
                         });
                     }
@@ -235,31 +241,38 @@ exports.postReview = async (req, res) => {
 
         // 2. Operator Review
         if (order.operator && operator_rating) {
-            const existingOpReview = await Review.findOne({
-                user: req.user._id,
-                targetType: 'operator',
-                operator: order.operator
-            });
+            const parsedOpRating = parseInt(operator_rating, 10);
+            if (Number.isFinite(parsedOpRating) && parsedOpRating >= 1 && parsedOpRating <= 5) {
+                const safeOpComment = typeof operator_comment === 'string' && operator_comment.trim()
+                    ? operator_comment.trim()
+                    : 'Rated without additional comment.';
 
-            if (existingOpReview) {
-                existingOpReview.rating = parseInt(operator_rating);
-                existingOpReview.comment = operator_comment || '';
-                existingOpReview.order = order._id;
-                existingOpReview.createdAt = Date.now();
-                await existingOpReview.save();
-            } else {
-                await Review.create({
-                    business: order.business,
+                const existingOpReview = await Review.findOne({
                     user: req.user._id,
-                    order: order._id,
                     targetType: 'operator',
-                    operator: order.operator,
-                    rating: parseInt(operator_rating),
-                    comment: operator_comment || '',
-                    status: 'active'
+                    operator: order.operator
                 });
+
+                if (existingOpReview) {
+                    existingOpReview.rating = parsedOpRating;
+                    existingOpReview.comment = safeOpComment;
+                    existingOpReview.order = order._id;
+                    existingOpReview.createdAt = Date.now();
+                    await existingOpReview.save();
+                } else {
+                    await Review.create({
+                        business: order.business,
+                        user: req.user._id,
+                        order: order._id,
+                        targetType: 'operator',
+                        operator: order.operator,
+                        rating: parsedOpRating,
+                        comment: safeOpComment,
+                        status: 'active'
+                    });
+                }
+                createdReviews++;
             }
-            createdReviews++;
         }
 
         req.flash('success_msg', 'Thank you for your feedback!');

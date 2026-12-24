@@ -1,4 +1,4 @@
-/* Legacy variable aliases mapped to design tokens (preserves SME/Operator layouts) */
+/* Legacy variable aliases + Bootstrap 5 theme overrides (applies theme across all pages) */
 :root {
   --primary-color: var(--color-text);
   --secondary-color: var(--color-text-muted);
@@ -13,6 +13,31 @@
   --border-subtle: var(--color-border);
   --card-shadow: var(--shadow-xs);
   --card-hover-shadow: var(--shadow-sm);
+
+  /* Bootstrap 5 CSS variable overrides */
+  --bs-primary: #0F766E;
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-secondary: #4B5563;
+  --bs-secondary-rgb: 75, 85, 99;
+  --bs-success: #15803D;
+  --bs-success-rgb: 21, 128, 61;
+  --bs-warning: #D97706;
+  --bs-warning-rgb: 217, 119, 6;
+  --bs-danger: #B91C1C;
+  --bs-danger-rgb: 185, 28, 28;
+  --bs-dark: #132A27;
+  --bs-dark-rgb: 19, 42, 39;
+  --bs-light: #F3F2EE;
+  --bs-light-rgb: 243, 242, 238;
+  --bs-body-bg: #FAF9F6;
+  --bs-body-color: #111827;
+  --bs-secondary-color: #4B5563;
+  --bs-border-color: #E5E7EB;
+  --bs-link-color: #0F766E;
+  --bs-link-color-rgb: 15, 118, 110;
+  --bs-link-hover-color: #0D5F59;
+  --bs-link-hover-color-rgb: 13, 95, 89;
+  --bs-body-font-family: var(--font-body);
 }
 
 html {
@@ -2396,9 +2421,10 @@ body.sme-portal .table thead th {
   border-color: var(--color-primary);
 }
 
-.btn-primary:hover {
-  background-color: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
+.btn-primary:hover,
+.btn-primary:active {
+  background-color: var(--color-primary-hover) !important;
+  border-color: var(--color-primary-hover) !important;
 }
 
 .btn-outline-primary {
@@ -2406,9 +2432,105 @@ body.sme-portal .table thead th {
   border-color: var(--color-primary);
 }
 
-.btn-outline-primary:hover {
+.btn-outline-primary:hover,
+.btn-outline-primary:active {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-success {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
+}
+
+.btn-success:hover,
+.btn-success:active {
+  background-color: var(--color-primary-hover) !important;
+  border-color: var(--color-primary-hover) !important;
+}
+
+.btn-outline-success {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.btn-outline-success:hover,
+.btn-outline-success:active {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #FFFFFF !important;
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+}
+
+.form-control,
+.form-select {
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.form-check-input:checked {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.form-check-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+}
+
+.card-header {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-heading);
+}
+
+.card-header.bg-primary {
+  background-color: var(--color-primary) !important;
+  border-bottom-color: var(--color-primary);
+}
+
+.card-footer {
+  border-top-color: var(--color-border);
+}
+
+.list-group-item {
+  border-color: var(--color-border);
+}
+
+.table {
+  --bs-table-border-color: var(--color-border);
+  --bs-table-striped-bg: #FAF9F6;
+  --bs-table-hover-bg: #F3F2EE;
+}
+
+.table thead th {
+  background-color: #FAF9F6;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table-dark {
+  --bs-table-bg: var(--color-surface-contrast);
+  --bs-table-border-color: rgba(255, 255, 255, 0.12);
+}
+
+.text-warning {
+  color: var(--color-warm-star) !important;
+}
+
+.bg-dark {
+  background-color: var(--color-surface-contrast) !important;
 }
 
 .badge {

@@ -1,35 +1,54 @@
-<div id="operatorSidebar" class="d-flex flex-column flex-shrink-0 p-3 bg-light operator-sidebar">
-    <a href="/operator/dashboard" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-dark text-decoration-none">
-      <span class="fs-4">MVSM Operator</span>
+<aside id="operatorSidebar" class="sme-sidebar" aria-label="Operator sidebar navigation">
+  <div class="sme-sidebar-header">
+    <a href="/operator/dashboard" class="mvsm-brand text-decoration-none d-inline-flex align-items-center gap-2">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="flex-shrink-0">
+        <rect width="32" height="32" rx="8" fill="#0F766E"/>
+        <path d="M8 13.5L9.5 8.5H22.5L24 13.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7.5 13.5H24.5C24.5 15.1569 23.1569 16.5 21.5 16.5C19.8431 16.5 18.5 15.1569 18.5 13.5C18.5 15.1569 17.1569 16.5 15.5 16.5C13.8431 16.5 12.5 15.1569 12.5 13.5C12.5 15.1569 11.1569 16.5 9.5 16.5C7.84315 16.5 7.5 15.1569 7.5 13.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M9.5 16.5V23.5H22.5V16.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13.5 23.5V19.5H18.5V23.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="mvsm-wordmark">MVSM</span>
+      <span class="sme-portal-badge">Operator</span>
     </a>
-    <hr>
-    <ul class="nav nav-pills flex-column mb-auto">
-      <li class="nav-item">
-        <a href="/operator/dashboard" class="nav-link <%= typeof title != 'undefined' && title === 'Operator Dashboard' ? 'active' : 'link-dark' %>" aria-current="page">
-          Dashboard
-        </a>
-      </li>
-      <li>
-        <a href="/operator/queue" class="nav-link <%= typeof title != 'undefined' && title === 'Queue Management' ? 'active' : 'link-dark' %>">
-          Queue Management
-        </a>
-      </li>
-      <!-- Future links: Schedule, Tasks, etc. -->
-      <li>
-        <a href="#" class="nav-link link-dark">
-          Schedule (Coming Soon)
-        </a>
-      </li>
-    </ul>
-    <hr>
-    <div class="dropdown dropup">
-      <a href="#" class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle" id="dropdownUser2" data-bs-toggle="dropdown" aria-expanded="false">
-        <strong><%= user.name %></strong>
+
+    <button type="button" class="mvsm-drawer-close d-lg-none" id="operatorSidebarClose" aria-label="Close operator navigation menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="sme-sidebar-nav" aria-label="Operator sections">
+    <a href="/operator/dashboard" class="sme-nav-link <%= typeof title != 'undefined' && title === 'Operator Dashboard' ? 'is-active' : '' %>">
+      <i class="fas fa-home" aria-hidden="true"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="/operator/queue" class="sme-nav-link <%= typeof title != 'undefined' && title === 'Queue Management' ? 'is-active' : '' %>">
+      <i class="fas fa-list-ol" aria-hidden="true"></i>
+      <span>Queue Management</span>
+    </a>
+
+    <div class="mvsm-drawer-divider" role="separator"></div>
+
+    <a href="/" class="sme-nav-link">
+      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+      <span>View Marketplace</span>
+    </a>
+  </nav>
+
+  <div class="sme-sidebar-footer">
+    <div class="dropdown dropup w-100">
+      <a href="#" class="sme-user-btn dropdown-toggle" id="dropdownOperatorUser" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="sme-user-avatar" aria-hidden="true"><%= (user && user.name) ? user.name.charAt(0).toUpperCase() : 'O' %></span>
+        <span class="sme-user-name text-truncate"><%= user ? user.name : 'Operator' %></span>
       </a>
-      <ul class="dropdown-menu text-small shadow" aria-labelledby="dropdownUser2">
-        <li><a class="dropdown-item" href="#">Profile</a></li>
+      <ul class="dropdown-menu mvsm-dropdown w-100" aria-labelledby="dropdownOperatorUser">
+        <li><a class="dropdown-item" href="/users/profile"><i class="fas fa-user me-2 text-muted" aria-hidden="true"></i>Profile</a></li>
         <li><hr class="dropdown-divider"></li>
-        <li><a class="dropdown-item" href="/users/logout">Sign out</a></li>
+        <li><a class="dropdown-item text-danger" href="/users/logout"><i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i>Sign out</a></li>
       </ul>
     </div>
   </div>
+</aside>
